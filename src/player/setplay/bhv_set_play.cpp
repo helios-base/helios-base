@@ -275,8 +275,8 @@ can_go_to( const int count,
     dlog.addLine( Logger::TEAM,
                   wm.self().pos(), target_point,
                   "#0000ff" );
-    char num[8];
-    snprintf( num, 8, "%d", count );
+    char num[16];
+    snprintf( num, sizeof( num ), "%d", count );
     dlog.addMessage( Logger::TEAM,
                      target_point, num,
                      "#0000ff" );
