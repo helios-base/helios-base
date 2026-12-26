@@ -48,3 +48,15 @@ Each item has the date when the change was made.
 - (2026-12-26) Added the tests run by `./cmake-helper.sh test` (CTest) and the CI:
   the programs start, the run directory `build/bin` has the files needed, CMake and Autotools build the same source files, and C++20 is used.
   `test/run_game.sh` runs a game between two teams on rcssserver, and checks that it runs to the end (not run in the CI).
+- (2026-12-26) Added `make-package.sh` (also `./cmake-helper.sh package DIR`), which makes a directory of the team without symbolic links.
+  It has the executables, librcsc, `start.sh`, the configuration files, and `formations-dt`, and works in another place or another computer.
+  See [docs/build.md](docs/build.md#packaging).
+- (2026-12-26) Added `tournament/archive.sh TEAM_NAME`, which makes an archive of the team for a tournament.
+- (2026-12-26) Changed `eval/archive.sh`, which makes an archive of the team for the evaluation.
+  - It uses the CMake build (`build/bin`) by default. Give `--autotools` to use the Autotools build as before.
+  - It copies librcsc that the executables really use, instead of the one in `~/local/lib`.
+    `LIBDIR` and `TEAMDIR` in `eval/config` are no longer used.
+  - Fixed `start` in the archive: the team name in `eval/config` is used, the agents connect to the host given by the argument
+    (they always connected to `localhost`), and the coach uses the correct port.
+- (2026-12-26) In the CMake build, the file names in the debug logs are the paths from the directory of each program, as in the Autotools build.
+  The executables no longer have the absolute path of the source tree.

@@ -40,6 +40,7 @@ The formations and the configuration files in `build/bin` are symbolic links to 
 If you edit them, you do not need to build again.
 
 To run the tests, execute `./cmake-helper.sh test`.
+To make a package to run the team in another computer or in a tournament, see [Packaging](docs/build.md#packaging).
 See `./cmake-helper.sh help` for the other commands, and [docs/build.md](docs/build.md) for the details.
 
 ### If librcsc is not found

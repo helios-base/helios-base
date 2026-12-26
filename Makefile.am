@@ -13,12 +13,14 @@ EXTRA_DIST = \
 	cmake-config.h.in \
 	cmake-helper.sh \
 	cmake/FindLibrcsc.cmake \
+	make-package.sh \
 	src/CMakeLists.txt \
 	src/player/CMakeLists.txt \
 	src/coach/CMakeLists.txt \
 	src/trainer/CMakeLists.txt \
 	test/CMakeLists.txt \
 	test/check_cxx_standard.sh \
+	test/check_package.sh \
 	test/check_run_dir.sh \
 	test/check_source_lists.sh \
 	test/run_game.sh \

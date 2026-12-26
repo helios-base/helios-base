@@ -8,6 +8,7 @@ For a quick start, see [README.md](../README.md).
 - [Building with CMake (recommended)](#building-with-cmake-recommended)
 - [How librcsc is found](#how-librcsc-is-found)
 - [Running the team](#running-the-team)
+- [Packaging](#packaging)
 - [Running the tests](#running-the-tests)
 - [Building with Autotools](#building-with-autotools)
 - [Using other libraries in your team](#using-other-libraries-in-your-team)
@@ -60,6 +61,7 @@ It prints each command before running it, so you can also learn the actual cmake
 | `./cmake-helper.sh build` | configure (if needed) and build | `cmake --build build --parallel JOBS` |
 | `./cmake-helper.sh test` | build and run the tests | `cd build && ctest --output-on-failure` |
 | `./cmake-helper.sh run -- ARGS` | build and run the team | `cd build/bin && ./start.sh ARGS` |
+| `./cmake-helper.sh package DIR` | build and make a package directory (see [Packaging](#packaging)) | `BUILD_DIR=build ./make-package.sh DIR` |
 | `./cmake-helper.sh clean` | remove the build directory | `rm -rf build` |
 | `./cmake-helper.sh help` | show the usage | |
 
@@ -102,6 +104,9 @@ Configure options (`cmake -S . -B build -D<option>=<value>`):
   The warning options (`-W -Wall`) and `-std=c++20` are added after them.
 - `config.h` is made in the build directory.
   `config.h` made in the source tree by the Autotools build is not used.
+- `__FILE__`, which is written in the debug logs, is the path from the directory of each program
+  (e.g. `basic_actions/basic_actions.cpp`), as in the Autotools build (`-fmacro-prefix-map`).
+  The executables do not have the path of your source tree, except in the debug information (`-g`).
 
 ## How librcsc is found
 
@@ -190,6 +195,70 @@ The copies are not removed automatically, because you may have edited them.
 
 If you have not edited the files in `build/bin`, you can simply remove the build directory (`./cmake-helper.sh clean`) and build again.
 
+## Packaging
+
+The run directory `build/bin` works only in your computer, because it has symbolic links and uses librcsc installed there.
+The scripts in this section make the packages to run the team in other computers.
+
+### The package directory (make-package.sh)
+
+```
+./cmake-helper.sh package ~/my-team        # build, and make the package directory
+./make-package.sh ~/my-team                # make it from the existing build
+./make-package.sh --autotools ~/my-team    # make it from the Autotools build
+cd ~/my-team && ./start.sh
+```
+
+It makes a directory without symbolic links, which works also after it is moved to another place or another computer
+(with the same architecture, and the system libraries that are not older).
+It stops without any change if the directory already exists.
+
+| Files in the package | Source |
+|---|---|
+| `sample_player`, `sample_coach` | the executables of the build, stripped |
+| `lib/librcsc.so.N` | librcsc that the executables use, stripped |
+| `start.sh` | `src/start.sh.in`, changed to use `lib/` in the package |
+| `player.conf`, `coach.conf` | `src/` |
+| `formations-dt` | `src/formations-dt`, without the backups (`*.conf.*`, `*.conf_*`, `*.conf-*`, `*~`) and the histories of the formation editor (`.formation-history/`) |
+
+- The files in `formations-dt` that are not tracked by git are also copied, and listed at the end. Check that they should be in the package.
+- `sample_trainer`, `keepaway.sh`, `train.sh`, the formations for the keepaway, and `start-*.sh` are not copied.
+  If your team needs other files (e.g. your own data), add them to `make-package.sh`.
+- The executables built by CMake keep the directory of librcsc used to build them (RUNPATH).
+  `start.sh` gives priority to `lib/` in the package by `LD_LIBRARY_PATH`.
+
+### Archives for the evaluation and tournaments
+
+These scripts make a tar.gz archive from the package directory, with the scripts in `template/` to start the team.
+They use the CMake build by default, and the Autotools build with `--autotools`. Build the team before running them.
+
+| | Evaluation | Tournament |
+|---|---|---|
+| Command | `eval/archive.sh [--autotools]` | `tournament/archive.sh [--autotools] TEAM_NAME` |
+| Template | `eval/template` | `tournament/template` |
+| Team name | `TEAM_NAME` in `eval/config` | the argument (at most 15 letters, digits, `-`, and `_`) |
+| Archive | `eval/helios-base-DATETIME.tar.gz` | `tournament/TEAM_NAME.tar.gz` |
+
+For example:
+
+```
+./cmake-helper.sh build
+tournament/archive.sh MyTeam2027      # makes tournament/MyTeam2027.tar.gz
+```
+
+The archive has the following scripts instead of `start.sh` of the package:
+
+- `start HOST DIR NUM`: starts one agent, which connects to `HOST`.
+  `DIR` is the directory of the team. `NUM` is 1 for the goalie, 2 to 11 for the other players, and 12 for the coach.
+- `start.sh`: starts all the agents by `start`, which connect to rcssserver in the same computer.
+- `kill`: stops all the agents.
+
+The two templates are the same now. They are separate so that you can change only one of them, e.g. to write logs only in the evaluation.
+Check the rules of the tournament, and change `tournament/template` if they need other scripts.
+`@TEAM_NAME@` and `@DIST_DATETIME@` in `start` are replaced by the team name and the date and time when the archive is made.
+
+The scripts in `eval/` and `tournament/` are in the git repository, but not in the source tarball made by `make dist`.
+
 ## Running the tests
 
 ```
@@ -202,6 +271,7 @@ It runs the following tests by CTest. The CI (GitHub Actions) also runs them.
 |---|---|
 | `smoke_help_player`, `smoke_help_coach`, `smoke_help_trainer` | the programs start and print the usage (`test/smoke_help.sh`) |
 | `run_directory` | `build/bin` has the links to `src/` and all the files that `start.sh` uses (`test/check_run_dir.sh`) |
+| `package` | `make-package.sh` makes a package with the files needed, and the executables in it start after it is moved (`test/check_package.sh`) |
 | `source_lists` | `CMakeLists.txt` and `Makefile.am` have the same source files (`test/check_source_lists.sh`) |
 | `cxx_standard` | all the programs are compiled with `-std=c++20` (`test/check_cxx_standard.sh`) |
 

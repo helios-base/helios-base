@@ -20,6 +20,12 @@ add_test(NAME run_directory
     ${HELIOS_BASE_RUN_DIR} ${PROJECT_SOURCE_DIR}/src ${HELIOS_BASE_RUN_LINKS}
   )
 
+# the package directory made by make-package.sh (D8, S18, S21)
+add_test(NAME package
+  COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_package.sh
+    ${PROJECT_SOURCE_DIR} ${PROJECT_BINARY_DIR}
+  )
+
 # the same source files in CMakeLists.txt and Makefile.am (S14)
 add_test(NAME source_lists
   COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_source_lists.sh ${PROJECT_SOURCE_DIR}

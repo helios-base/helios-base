@@ -20,6 +20,8 @@ Commands:
   test                          build and run the tests
   run [-- ARGS...]              build and run the team by start.sh ARGS in the
                                 run directory (build/bin)
+  package DIR                   build and make a package directory DIR, with
+                                no symbolic links (make-package.sh)
   clean                         remove the build directory
   help                          show this help
 
@@ -36,6 +38,7 @@ The main commands that are run:
   build       cmake --build build --parallel JOBS
   test        cd build && ctest --output-on-failure
   run         cd build/bin && ./start.sh ARGS...
+  package     BUILD_DIR=build ./make-package.sh DIR
   clean       rm -rf build
 
 The run directory build/bin has the executables, start.sh, and the symbolic
@@ -64,6 +67,9 @@ run_cmd()
     "$@"
 }
 
+# the current directory of the caller, for a relative DIR of "package"
+caller_dir=$(pwd)
+
 # move to the project root (the directory of this script)
 cd "$(dirname "$0")"
 
@@ -75,7 +81,7 @@ case "$command" in
         usage
         exit 0
         ;;
-    configure|build|test|run|clean)
+    configure|build|test|run|package|clean)
         ;;
     *)
         usage >&2
@@ -132,6 +138,20 @@ case "$command" in
         echo "+ cd $build_dir/bin && ./start.sh $*"
         cd "$build_dir/bin"
         exec ./start.sh "$@"
+        ;;
+    package)
+        [ $# -eq 1 ] || die "package needs a directory: ./cmake-helper.sh package DIR"
+        package_dir="$1"
+        case "$package_dir" in
+            /*) ;;
+            *) package_dir="$caller_dir/$package_dir" ;;
+        esac
+        # check before building that make-package.sh does not stop
+        if [ -e "$package_dir" ] || [ -L "$package_dir" ]; then
+            die "$package_dir already exists. Remove or rename it first."
+        fi
+        build
+        run_cmd env BUILD_DIR="$build_dir" ./make-package.sh "$package_dir"
         ;;
     clean)
         if [ ! -e "$build_dir" ]; then

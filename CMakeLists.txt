@@ -102,6 +102,17 @@ function(helios_base_target_warnings target)
   target_compile_options(${target} PRIVATE -W -Wall)
 endfunction()
 
+# __FILE__ (used in the debug logs) is the path from the directory of the
+# target, e.g. "basic_actions/basic_actions.cpp", as in the Autotools build,
+# and not the absolute path in the computer that builds helios-base. The paths
+# in the debug information (-g) are not changed
+# (docs/plan/2026-12-21-00_cxx20-cmake.md S20).
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-fmacro-prefix-map=/a=b HELIOS_BASE_HAVE_MACRO_PREFIX_MAP)
+if(HELIOS_BASE_HAVE_MACRO_PREFIX_MAP)
+  add_compile_options("-fmacro-prefix-map=$<TARGET_PROPERTY:SOURCE_DIR>/=")
+endif()
+
 # check the settings
 get_target_property(_helios_base_librcsc_include_dirs librcsc::rcsc INTERFACE_INCLUDE_DIRECTORIES)
 message(STATUS "Found librcsc ${_helios_base_librcsc_version} by ${_helios_base_librcsc_found_by}:")

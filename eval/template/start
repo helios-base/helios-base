@@ -20,12 +20,9 @@ fi
 
 player="${DIR}/sample_player"
 coach="${DIR}/sample_coach"
-teamname="HELIOS_base"
-host="localhost"
+host="${HOST}"
 port=6000
-coach_port=""
-debug_server_host=""
-debug_server_port=""
+coach_port=`expr ${port} + 2`
 
 player_conf="${DIR}/player.conf"
 config_dir="${DIR}/formations-dt"

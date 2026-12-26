@@ -1,7 +1,6 @@
 #!/bin/sh
 
-LIBDIR=$HOME/local/lib/
-
-TEAMDIR=../
+# the name of the directory in the archive, and the prefix of the archive name
 PACKAGEDIR="helios-base"
+# the team name used in the games
 TEAM_NAME="HELIOS_base"

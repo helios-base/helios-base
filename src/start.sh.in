@@ -9,6 +9,9 @@ echo " All rights reserved."
 echo "******************************************************************"
 
 
+DIR=`dirname $0`
+
+# The next line is rewritten by make-package.sh to use lib/ in the package.
 LIBPATH=@LIBRCSC_LIBDIR@
 if [ x"$LIBPATH" != x ]; then
   if [ x"$LD_LIBRARY_PATH" = x ]; then
@@ -18,8 +21,6 @@ if [ x"$LIBPATH" != x ]; then
   fi
   export LD_LIBRARY_PATH
 fi
-
-DIR=`dirname $0`
 
 player="${DIR}/sample_player"
 coach="${DIR}/sample_coach"
