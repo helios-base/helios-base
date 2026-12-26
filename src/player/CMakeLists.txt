@@ -106,25 +106,23 @@ add_executable(sample_player
   main_player.cpp
   )
 
-
 target_include_directories(sample_player
   PRIVATE
-    ${PROJECT_SOURCE_DIR}/src/
+    ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/src/player
     ${PROJECT_SOURCE_DIR}/src/player/planner
     ${PROJECT_SOURCE_DIR}/src/player/setplay
-    ${PROJECT_BINARY_DIR}
-  PUBLIC
-    ${LIBRCSC_INCLUDE_DIR}
   )
 
 target_link_libraries(sample_player
-  PUBLIC
-    ${LIBRCSC_LIB}
   PRIVATE
+    helios_base_config
+    librcsc::rcsc
   )
+
+helios_base_target_warnings(sample_player)
 
 set_target_properties(sample_player
   PROPERTIES
-  RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin
+  RUNTIME_OUTPUT_DIRECTORY ${HELIOS_BASE_RUN_DIR}
   )

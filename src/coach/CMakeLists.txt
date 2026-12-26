@@ -1,4 +1,3 @@
-
 add_executable(sample_coach
   sample_freeform_message.cpp
   sample_coach.cpp
@@ -7,19 +6,19 @@ add_executable(sample_coach
 
 target_include_directories(sample_coach
   PRIVATE
-    ${PROJECT_SOURCE_DIR}/src/
+    ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/src/coach
-    ${PROJECT_BINARY_DIR}
-  PUBLIC
-    ${LIBRCSC_INCLUDE_DIR}
   )
 
 target_link_libraries(sample_coach
-  PUBLIC
-    ${LIBRCSC_LIB}
+  PRIVATE
+    helios_base_config
+    librcsc::rcsc
   )
+
+helios_base_target_warnings(sample_coach)
 
 set_target_properties(sample_coach
   PROPERTIES
-  RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin
+  RUNTIME_OUTPUT_DIRECTORY ${HELIOS_BASE_RUN_DIR}
   )

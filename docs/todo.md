@@ -21,6 +21,7 @@ This file records the work that a plan in `docs/plan/` left out of its scope or 
 - [ ] (2026-12-21) Fix `src/train.sh.in`, which refers to `helios_trainer` and `formations-train`, neither of which exists. (§2.4, §8)
 - [ ] (2026-12-21) Run the game test (`test/run_game.sh`) in the CI. It needs a build of rcssserver. (S15, §8)
 - [ ] (2026-12-21) Update the outdated descriptions in `README.md` (rcssserver-16, the name agent2d, and the misspelled `LISENCE` in the link of the license badge). (§8)
+  - (2026-12-26) The name agent2d was removed when the Quick Start was rewritten for CMake. The other two remain. (§4.2.2)
 - [ ] (2026-12-21) Clean up the old documents `README`, `README.en`, `NEWS`, `NEWS.en`, and `ChangeLog`. (§8)
 - [ ] (2026-12-21) Check the build with clang. (§8)
 - [ ] (2026-12-26) Change `PredictState::getPlayers( const PlayerPredicate * )` (`src/player/planner/predict_state.h`; called in `actgen_shoot.cpp` and `sample_field_evaluator.cpp`) to receive the predicate by reference, as `WorldModel::getPlayers()` of librcsc does.

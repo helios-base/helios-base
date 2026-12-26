@@ -30,3 +30,21 @@ Each item has the date when the change was made.
   - If you have built helios-base by Autotools in the source tree, start again from `./bootstrap`.
 - (2026-12-26) Added the CI (GitHub Actions), which builds helios-base on Ubuntu 24.04 and 26.04 by CMake and Autotools.
   `test/check_cxx_standard.sh` checks that helios-base is compiled with `-std=c++20`.
+- (2026-12-26) CMake is now the main build system. Autotools is still supported.
+  - Added `cmake-helper.sh`, which runs the frequently used CMake commands (`./cmake-helper.sh build`, `test`, `run`, etc.).
+  - Added [docs/build.md](docs/build.md), which describes how to build, run, and test helios-base in detail.
+  - The CMake build finds librcsc by `librcscConfig.cmake` installed by the CMake build of librcsc, or by `cmake/FindLibrcsc.cmake` if there is no such file.
+    `LIBRCSC_INSTALL_DIR` and the environment variable `LIBRCSC_PREFIX` give the location of librcsc.
+  - The options given by `CXXFLAGS` or `CMAKE_CXX_FLAGS` are now kept in the CMake build.
+  - `compile_commands.json` is written in the build directory for editors.
+  - The source tarball made by `make dist` can be built also by CMake.
+- (2026-12-26) The formations and the configuration files in `build/bin` are now symbolic links to the files in `src/`, not copies.
+  - The changes in `src/` are used without configuring again, and the files edited through `build/bin` are those in `src/`.
+  - **If you use a build directory made before, CMake stops at the configuration**, because the copies may have been edited.
+    Follow the steps shown in the message (compare the copies with `src/`, and remove them),
+    or remove the build directory if you have not edited the files in it.
+    See [docs/build.md](docs/build.md#moving-from-the-previous-build-directory).
+- (2026-12-26) CMake and `configure` now check the version of librcsc, and stop with a message if it is older than 20261225.01.
+- (2026-12-26) Added the tests run by `./cmake-helper.sh test` (CTest) and the CI:
+  the programs start, the run directory `build/bin` has the files needed, CMake and Autotools build the same source files, and C++20 is used.
+  `test/run_game.sh` runs a game between two teams on rcssserver, and checks that it runs to the end (not run in the CI).
