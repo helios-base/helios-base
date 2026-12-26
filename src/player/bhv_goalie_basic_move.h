@@ -30,8 +30,6 @@
 #include <rcsc/geom/vector_2d.h>
 #include <rcsc/player/soccer_action.h>
 
-#include <boost/shared_ptr.hpp>
-
 namespace rcsc {
 class Formation;
 }

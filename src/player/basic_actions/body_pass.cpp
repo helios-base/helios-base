@@ -352,7 +352,7 @@ Body_Pass::create_direct_pass( const WorldModel & world,
 #ifdef DEBUG
             dlog.addText( Logger::PASS,
                           "__ looks back pass. DF Line=%.1f. canceled",
-                          world.defenseLineX() );
+                          world.ourDefenseLineX() );
 #endif
             return;
         }

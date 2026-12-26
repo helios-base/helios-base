@@ -38,8 +38,6 @@
 #include <rcsc/game_time.h>
 #include <rcsc/types.h>
 
-#include <boost/shared_ptr.hpp>
-
 namespace rcsc {
 
 class Positioning

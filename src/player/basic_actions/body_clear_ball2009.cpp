@@ -38,7 +38,6 @@
 #include "body_smart_kick.h"
 #include "body_kick_one_step.h"
 
-#include <rcsc/player/player_evaluator.h>
 #include <rcsc/player/player_agent.h>
 #include <rcsc/player/player_predicate.h>
 #include <rcsc/common/logger.h>
@@ -46,8 +45,8 @@
 #include <rcsc/math_util.h>
 #include <rcsc/timer.h>
 
+#include <algorithm>
 #include <cmath>
-#include <limits>
 
 using namespace rcsc;
 
@@ -61,37 +60,9 @@ namespace {
 
  */
 double
-get_minimum_evaluation( const AbstractPlayerObject::Cont & container,
-                        const PlayerEvaluator * evaluator )
-{
-    double min_value = std::numeric_limits< double >::max();
-
-    for ( const AbstractPlayerObject * p : container )
-    {
-        double value = (*evaluator)( *p );
-
-        if ( value < min_value )
-        {
-            min_value = value;
-        }
-    }
-
-    delete evaluator;
-    return min_value;
-}
-
-/*-------------------------------------------------------------------*/
-/*!
-
- */
-double
 get_free_angle( const WorldModel & wm,
                 const AngleDeg & angle )
 {
-    // return std::min( get_minimum_evaluation( wm.getPlayerCont( new OpponentOrUnknownPlayerPredicate( wm ) ),
-    //                                          new AbsAngleDiffPlayerEvaluator( wm.ball().pos(), angle ) ),
-    //                  360.0 );
-
     double min_diff = 360.0;
     for ( const AbstractPlayerObject * p : wm.theirPlayers() )
     {
@@ -364,8 +335,11 @@ Body_ClearBall2009::execute( PlayerAgent * agent )
     agent->debugClient().addLine( wm.ball().pos(), kick_target );
 
     if ( wm.gameMode().type() != GameMode::PlayOn
-         || get_minimum_evaluation( wm.getPlayers( new OpponentOrUnknownPlayerPredicate( wm ) ),
-                                    new DistFromPosPlayerEvaluator( wm.ball().pos() ) ) < 1.5 )
+         || std::ranges::any_of( wm.getPlayers( OpponentOrUnknownPlayerPredicate( wm ) ),
+                                 [&wm]( const AbstractPlayerObject * p )
+                                 {
+                                     return p->pos().dist( wm.ball().pos() ) < 1.5;
+                                 } ) )
     {
         agent->debugClient().addMessage( "Clear1" );
         dlog.addText( Logger::CLEAR,

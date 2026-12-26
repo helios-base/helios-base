@@ -1,0 +1,126 @@
+name: build
+
+# docs/plan/2026-12-21-00_cxx20-cmake.md S7
+on:
+  push:
+    branches: [ master, develop ]
+  pull_request:
+  # Manual run from the Actions page. GitHub shows the button only when this
+  # file exists in the default branch.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }} / ${{ matrix.build }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same Ubuntu versions as the CI of librcsc.
+        # ubuntu-26.04 has a newer GCC, and Boost without the Boost.System library.
+        os: [ ubuntu-24.04, ubuntu-26.04 ]
+        build: [ cmake, autotools ]
+
+    steps:
+      - name: Check out helios-base
+        uses: actions/checkout@v7
+
+      # libtool, pkg-config, libboost-dev, and zlib1g-dev are only for building
+      # librcsc. helios-base does not need them.
+      - name: Install the packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake autoconf automake \
+            libtool pkg-config libboost-dev zlib1g-dev
+
+      - name: Show the versions
+        run: |
+          g++ --version | head -n 1
+          cmake --version | head -n 1
+          autoconf --version | head -n 1
+          automake --version | head -n 1
+
+      # librcsc is built from the develop branch (the latest version), and
+      # cached by its revision.
+      - name: Get the revision of librcsc
+        id: librcsc
+        run: echo "sha=$(git ls-remote https://github.com/helios-base/librcsc.git refs/heads/develop | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache librcsc
+        id: cache-librcsc
+        uses: actions/cache@v6
+        with:
+          path: ~/local
+          key: librcsc-${{ matrix.os }}-cmake-${{ steps.librcsc.outputs.sha }}
+
+      # librcsc is installed into ~/local, where helios-base looks for it by default.
+      - name: Build librcsc
+        if: steps.cache-librcsc.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch develop https://github.com/helios-base/librcsc.git "$RUNNER_TEMP/librcsc"
+          cd "$RUNNER_TEMP/librcsc"
+          CMAKE_ARGS="-DCMAKE_INSTALL_PREFIX=$HOME/local -DBUILD_TESTING=OFF" ./cmake-helper.sh install
+
+      # Boost is removed to make sure that helios-base does not need it.
+      # (docs/plan/2026-12-21-00_cxx20-cmake.md D6)
+      - name: Remove Boost
+        run: sudo apt-get purge -y 'libboost*-dev'
+
+      # CMake
+      # Give the number of the jobs. "--parallel" without a number runs "make -j",
+      # which compiles all the files at once and needs more memory than the runner has.
+      - name: Build (CMake)
+        if: matrix.build == 'cmake'
+        run: |
+          cmake -S . -B build
+          cmake --build build --parallel "$(nproc)"
+
+      # C++20 without the GNU extensions (-std=c++20), also with a compiler
+      # whose default mode is gnu++20, simulated by CXXFLAGS (configure only)
+      # (docs/plan/2026-12-21-00_cxx20-cmake.md S1, S3)
+      - name: Check the C++ standard (CMake)
+        if: matrix.build == 'cmake'
+        run: |
+          test/check_cxx_standard.sh build
+          CXXFLAGS=-std=gnu++20 cmake -S . -B build-gnu20
+          test/check_cxx_standard.sh build-gnu20
+
+      # Autotools
+      - name: Configure (Autotools)
+        if: matrix.build == 'autotools'
+        run: |
+          ./bootstrap
+          ./configure
+
+      - name: Check the C++ standard (Autotools)
+        if: matrix.build == 'autotools'
+        run: test/check_cxx_standard.sh .
+
+      - name: Build (Autotools)
+        if: matrix.build == 'autotools'
+        run: make -j"$(nproc)"
+
+      - name: Check the source tarball (Autotools)
+        if: matrix.build == 'autotools'
+        run: make distcheck -j"$(nproc)"
+
+      - name: Upload the logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.os }}-${{ matrix.build }}
+          path: |
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeError.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+            config.log
+            helios-base-*/_build/sub/config.log
+          if-no-files-found: ignore

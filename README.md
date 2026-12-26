@@ -9,16 +9,18 @@ All programs can work with rcssserver-16.
 
 ## Quick Start
 
-The latest helios-base depends on the following libraries:
- - Boost 1.38 or later https://www.boost.org/
- - The latest librcsc https://github.com/helios-base/librcsc
+The latest helios-base requires:
+ - A C++20 compiler (the CI uses GCC 13 and 15)
+ - librcsc 20261225.01 or later (the `develop` branch) https://github.com/helios-base/librcsc
 
-In the case of Ubuntu 16.04 or later, execute the following commands for installing a basic development environment:
+In the case of Ubuntu 24.04 or later, execute the following commands for installing a basic development environment:
 ```
 sudo apt update
-sudo apt install build-essential libboost-all-dev
+sudo apt install build-essential autoconf automake
 ```
 And, install librcsc.
+librcsc needs some other packages (e.g. Boost). See the README of librcsc.
+If you update librcsc, rebuild helios-base too.
 
 To build binaries, execute commands from the root of source directory:
 ```

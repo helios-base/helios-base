@@ -1,14 +1,13 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.16)
 
 project(helios-base VERSION 2023.03)
 
-if(CMAKE_VERSION VERSION_LESS "3.7.0")
-    set(CMAKE_INCLUDE_CURRENT_DIR ON)
-endif()
-
-# compliler options
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+# compiler options
+# C++20 without the GNU extensions (-std=c++20)
+# (docs/plan/2026-12-21-00_cxx20-cmake.md S1)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)
@@ -16,6 +15,9 @@ endif()
 set(CMAKE_CXX_FLAGS "-W -Wall")
 
 # check librcsc
+# Boost and zlib are not checked: helios-base does not use them, and
+# librcsc.so is linked with zlib by itself.
+# (docs/plan/2026-12-21-00_cxx20-cmake.md D6, S6)
 set(LIBRCSC_INSTALL_DIR "$ENV{HOME}/.local;$ENV{HOME}/local" CACHE PATH "The path where librcsc is installed.")
 
 find_library(LIBRCSC_LIB NAMES rcsc
@@ -42,18 +44,6 @@ mark_as_advanced(
   LIBRCSC_INCLUDE_DIR
   LIBRCSC_LIBDIR
   )
-
-# boost
-find_package(Boost 1.36.0 COMPONENTS system REQUIRED)
-if(NOT Boost_FOUND)
-  message(FATAL_ERROR "Boost not found!")
-endif()
-
-# zlib
-find_package(ZLIB)
-if(ZLIB_FOUND)
-  set(HAVE_LIBZ TRUE)
-endif()
 
 # generate config.h
 add_definitions(-DHAVE_CONFIG_H)

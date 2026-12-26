@@ -115,15 +115,12 @@ target_include_directories(sample_player
     ${PROJECT_SOURCE_DIR}/src/player/setplay
     ${PROJECT_BINARY_DIR}
   PUBLIC
-    ${Boost_INCLUDE_DIRS}
     ${LIBRCSC_INCLUDE_DIR}
   )
 
 target_link_libraries(sample_player
   PUBLIC
     ${LIBRCSC_LIB}
-    Boost::system
-    ZLIB::ZLIB
   PRIVATE
   )
 
