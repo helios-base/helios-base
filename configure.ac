@@ -9,30 +9,28 @@ AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
 
 # --------------------------------------------------------------
-AM_INIT_AUTOMAKE([gnu check-news])
+AM_INIT_AUTOMAKE([gnu])
 
 AC_LANG([C++])
 
+# Only the checks whose results are used by the build are written here.
+# (docs/plan/2026-12-21-00_cxx20-cmake.md 2.3, S4)
+
 # --------------------------------------------------------------
 # Checks for programs.
+# There is no C source and no static library.
 AC_PROG_CXX
-AC_PROG_CC
-AC_PROG_RANLIB
+# used in src/Makefile.am to make the links to the programs
 AC_PROG_LN_S
 
 # ----------------------------------------------------------
 # check C++
-AX_CXX_COMPILE_STDCXX_17(noext)
+# C++20 without the GNU extensions (-std=c++20), which librcsc also requires
+AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
 
 # ----------------------------------------------------------
-# check boost
-AX_BOOST_BASE([1.38.0])
-AX_BOOST_SYSTEM
-CPPFLAGS="$CPPFLAGS $BOOST_CPPFLAGS"
-LDFLAGS="$LDFLAGS $BOOST_LDFLAGS"
-LIBS="$BOOST_SYSTEM_LIB $LIBS"
-
 # check librcsc path
+# LIBRCSC_LIBDIR is written in LD_LIBRARY_PATH of the scripts (src/start.sh.in etc.)
 AC_SUBST(LIBRCSC_LIBDIR)
 LIBRCSC_LIBDIR="/usr/local/lib"
 librcsc_prefix=""
@@ -58,43 +56,33 @@ fi
 
 # --------------------------------------------------------------
 # Checks for libraries.
+# the mathematical functions
 AC_CHECK_LIB([m], [cos],
              [LIBS="-lm $LIBS"],
              [AC_MSG_ERROR([*** -lm not found! ***])])
-AC_CHECK_LIB([z], [deflate])
 
+# zlib is not checked: helios-base does not use it, and librcsc.so is linked
+# with it by itself.
 AC_CHECK_LIB([rcsc], [main],
              [LIBS="-lrcsc $LIBS"],
              [AC_MSG_ERROR([*** -lrcsc not found! ***])])
 
 # --------------------------------------------------------------
 # Checks for header files.
-AC_CHECK_HEADERS([rcsc/types.h])
-
-# --------------------------------------------------------------
-# Checks for typedefs, structures, and compiler characteristics.
-AC_HEADER_STDBOOL
-AC_C_CONST
-AC_C_INLINE
-AC_TYPE_SIZE_T
-AC_HEADER_TIME
+AC_CHECK_HEADER([rcsc/types.h],
+                [],
+                [AC_MSG_ERROR([*** rcsc/types.h not found! ***])])
 
 # --------------------------------------------------------------
 # Add original options
 AC_ARG_ENABLE(debug,
-              AC_HELP_STRING([--enable-debug],
+              AS_HELP_STRING([--enable-debug],
                              [turn on debugging (default=no)]))
 if test "x$enable_debug" = "xyes"; then
 #  AC_DEFINE([DEBUG], [1], [debugging flag])
-  CFLAGS="-DDEBUG $CFLAGS"
   CXXFLAGS="-DDEBUG $CXXFLAGS"
   echo "enabled debug"
 fi
-
-# --------------------------------------------------------------
-# Checks for library functions.
-AC_HEADER_STDC
-AC_CHECK_FUNCS([floor pow sqrt strerror])
 
 AC_CONFIG_FILES([Makefile
                  src/Makefile

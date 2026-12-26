@@ -29,8 +29,6 @@
 
 #include "action_generator.h"
 
-#include <boost/scoped_ptr.hpp>
-
 #include <vector>
 
 class ActGen_MaxActionChainLengthFilter

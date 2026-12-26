@@ -35,7 +35,6 @@
 #include <rcsc/geom/vector_2d.h>
 #include <rcsc/game_time.h>
 
-#include <functional>
 #include <vector>
 
 namespace rcsc {
@@ -102,17 +101,14 @@ public:
       \struct ScoreCmp
       \brief function object to evaluate the shoot object
      */
-    struct ScoreCmp
-        : public std::binary_function< Course,
-                                       Course,
-                                       bool > {
+    struct ScoreCmp {
         /*!
           \brief compare operator
           \param lhs left hand side argument
           \param rhs right hand side argument
          */
-        result_type operator()( const first_argument_type & lhs,
-                                const second_argument_type & rhs ) const
+        bool operator()( const Course & lhs,
+                         const Course & rhs ) const
           {
               return lhs.score_ > rhs.score_;
           }

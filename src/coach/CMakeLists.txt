@@ -11,15 +11,12 @@ target_include_directories(sample_coach
     ${PROJECT_SOURCE_DIR}/src/coach
     ${PROJECT_BINARY_DIR}
   PUBLIC
-    ${Boost_INCLUDE_DIRS}
     ${LIBRCSC_INCLUDE_DIR}
   )
 
 target_link_libraries(sample_coach
   PUBLIC
     ${LIBRCSC_LIB}
-    Boost::system
-    ZLIB::ZLIB
   )
 
 set_target_properties(sample_coach

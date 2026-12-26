@@ -52,10 +52,8 @@ class WorldModel;
 class KickTable {
 public:
 
-    enum {
-        MAX_DEPTH = 2, //!< max search depth
-        DEST_DIR_DIVS = 72, //! max division of target angles, step = 5 degree
-    };
+    static constexpr int MAX_DEPTH = 2; //!< max search depth
+    static constexpr int DEST_DIR_DIVS = 72; //!< max division of target angles, step = 5 degree
 
     /*!
       \enum Flag

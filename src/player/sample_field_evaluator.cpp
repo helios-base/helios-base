@@ -31,7 +31,6 @@
 #include "field_analyzer.h"
 #include "simple_pass_checker.h"
 
-#include <rcsc/player/player_evaluator.h>
 #include <rcsc/common/server_param.h>
 #include <rcsc/common/logger.h>
 #include <rcsc/math_util.h>

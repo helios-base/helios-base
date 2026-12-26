@@ -252,8 +252,6 @@ noinst_HEADERS = \
 	strategy.h
 
 AM_CPPFLAGS =
-AM_CFLAGS = -W -Wall
 AM_CXXFLAGS = -W -Wall
-AM_LDLAGS =
 
 CLEANFILES = core *~
