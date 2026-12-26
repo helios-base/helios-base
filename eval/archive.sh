@@ -1,47 +1,70 @@
 #!/bin/sh
+#
+# archive.sh -- make an archive of the team for the evaluation
+#
+# Usage: eval/archive.sh [--autotools]
+#
+# It makes eval/helios-base-DATETIME.tar.gz. The name and the team name are
+# given in eval/config.
+#
+# The executables, librcsc, the formations, and the configuration files are
+# copied by ../make-package.sh, and the scripts to start the team in template/
+# (start, start.sh, kill) are added. The CMake build (build/bin; the build
+# directory is changed by the environment variable BUILD_DIR) is used by
+# default, and the Autotools build in the source tree with --autotools.
+# See docs/build.md, and docs/plan/2026-12-21-00_cxx20-cmake.md D5 and S19.
 
-dir=`dirname $0`
-cd $dir
+cd "$(dirname "$0")" || exit 1
 
 . "./config"
 
-DIST_DATETIME=`date +"%Y%m%d-%H%M%S"`
+usage()
+{
+    echo "Usage: eval/archive.sh [--autotools]"
+}
 
-echo "##### Create ${TEAM_NAME}S Binary Package #####"
+package_opts=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --autotools) package_opts="--autotools" ;;
+        --help|-h) usage; exit 0 ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
 
-if [ -d ${PACKAGEDIR} ]; then
-   echo "The package directory ${PACKAGEDIR} already exists."
-   echo "Remove or rename it first."
-   exit 1
+DIST_DATETIME=$(date +"%Y%m%d-%H%M%S")
+
+echo "##### Create ${TEAM_NAME} Binary Package #####"
+
+if [ -e "${PACKAGEDIR}" ]; then
+    echo "The package directory eval/${PACKAGEDIR} already exists." >&2
+    echo "Remove or rename it first." >&2
+    exit 1
 fi
-echo "make directory [${PACKAGEDIR}]"
-cp -r template ${PACKAGEDIR}
 
-touch ${PACKAGEDIR}/${DIST_DATETIME}
+# make-package.sh stops if the package directory exists, and removes the
+# half-made one if it fails.
+# package_opts is empty or one option.
+# shellcheck disable=SC2086
+../make-package.sh ${package_opts} "${PACKAGEDIR}" || exit 1
+trap 'rm -rf "${PACKAGEDIR}"' EXIT
+trap 'exit 1' HUP INT TERM
 
-echo "copy library"
-mkdir ${PACKAGEDIR}/lib
-cp -a ${LIBDIR}/librcsc.* ${PACKAGEDIR}/lib/
+# start.sh made by make-package.sh is replaced by template/start.sh.
+echo "copy the template"
+cp -p template/start template/start.sh template/kill "${PACKAGEDIR}/" || exit 1
 
-echo "copy team"
-cp -rp ${TEAMDIR}/src/formations-dt ${PACKAGEDIR}
-cp -a ${TEAMDIR}/src/player.conf ${PACKAGEDIR}
-cp -a ${TEAMDIR}/src/coach.conf ${PACKAGEDIR}
-cp -a ${TEAMDIR}/src/player/sample_player ${PACKAGEDIR}
-cp -a ${TEAMDIR}/src/coach/sample_coach ${PACKAGEDIR}
+touch "${PACKAGEDIR}/${DIST_DATETIME}" || exit 1
 
-rm -f ${PACKAGEDIR}/formations-dt/*.conf_*
-rm -f ${PACKAGEDIR}/formations-dt/*.conf-*
+# replace the placeholders
+sed -i -e "s/@DIST_DATETIME@/${DIST_DATETIME}/g" \
+    -e "s/@TEAM_NAME@/${TEAM_NAME}/g" "${PACKAGEDIR}/start" || exit 1
 
-strip ${PACKAGEDIR}/lib/librcsc.so.*.*.*
-strip ${PACKAGEDIR}/sample_player
-strip ${PACKAGEDIR}/sample_coach
-
-# Replace @DIST_DATETIME
-sed -i -e "s/@DIST_DATETIME@/${DIST_DATETIME}/g" ${PACKAGEDIR}/start
-
-# Replace @TEAM_NAME@
-sed -i -e "s/@TEAM_NAME@/${TEAM_NAME}/g" ${PACKAGEDIR}/start
-
-tar czvfp ${PACKAGEDIR}-${DIST_DATETIME}.tar.gz ${PACKAGEDIR}
-rm -rf ${PACKAGEDIR}
+archive="${PACKAGEDIR}-${DIST_DATETIME}.tar.gz"
+tar -czvpf "${archive}" "${PACKAGEDIR}" || exit 1
+echo "made eval/${archive}"

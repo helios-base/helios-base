@@ -30,3 +30,33 @@ Each item has the date when the change was made.
   - If you have built helios-base by Autotools in the source tree, start again from `./bootstrap`.
 - (2026-12-26) Added the CI (GitHub Actions), which builds helios-base on Ubuntu 24.04 and 26.04 by CMake and Autotools.
   `test/check_cxx_standard.sh` checks that helios-base is compiled with `-std=c++20`.
+- (2026-12-26) CMake is now the main build system. Autotools is still supported.
+  - Added `cmake-helper.sh`, which runs the frequently used CMake commands (`./cmake-helper.sh build`, `test`, `run`, etc.).
+  - Added [docs/build.md](docs/build.md), which describes how to build, run, and test helios-base in detail.
+  - The CMake build finds librcsc by `librcscConfig.cmake` installed by the CMake build of librcsc, or by `cmake/FindLibrcsc.cmake` if there is no such file.
+    `LIBRCSC_INSTALL_DIR` and the environment variable `LIBRCSC_PREFIX` give the location of librcsc.
+  - The options given by `CXXFLAGS` or `CMAKE_CXX_FLAGS` are now kept in the CMake build.
+  - `compile_commands.json` is written in the build directory for editors.
+  - The source tarball made by `make dist` can be built also by CMake.
+- (2026-12-26) The formations and the configuration files in `build/bin` are now symbolic links to the files in `src/`, not copies.
+  - The changes in `src/` are used without configuring again, and the files edited through `build/bin` are those in `src/`.
+  - **If you use a build directory made before, CMake stops at the configuration**, because the copies may have been edited.
+    Follow the steps shown in the message (compare the copies with `src/`, and remove them),
+    or remove the build directory if you have not edited the files in it.
+    See [docs/build.md](docs/build.md#moving-from-the-previous-build-directory).
+- (2026-12-26) CMake and `configure` now check the version of librcsc, and stop with a message if it is older than 20261225.01.
+- (2026-12-26) Added the tests run by `./cmake-helper.sh test` (CTest) and the CI:
+  the programs start, the run directory `build/bin` has the files needed, CMake and Autotools build the same source files, and C++20 is used.
+  `test/run_game.sh` runs a game between two teams on rcssserver, and checks that it runs to the end (not run in the CI).
+- (2026-12-26) Added `make-package.sh` (also `./cmake-helper.sh package DIR`), which makes a directory of the team without symbolic links.
+  It has the executables, librcsc, `start.sh`, the configuration files, and `formations-dt`, and works in another place or another computer.
+  See [docs/build.md](docs/build.md#packaging).
+- (2026-12-26) Added `tournament/archive.sh TEAM_NAME`, which makes an archive of the team for a tournament.
+- (2026-12-26) Changed `eval/archive.sh`, which makes an archive of the team for the evaluation.
+  - It uses the CMake build (`build/bin`) by default. Give `--autotools` to use the Autotools build as before.
+  - It copies librcsc that the executables really use, instead of the one in `~/local/lib`.
+    `LIBDIR` and `TEAMDIR` in `eval/config` are no longer used.
+  - Fixed `start` in the archive: the team name in `eval/config` is used, the agents connect to the host given by the argument
+    (they always connected to `localhost`), and the coach uses the correct port.
+- (2026-12-26) In the CMake build, the file names in the debug logs are the paths from the directory of each program, as in the Autotools build.
+  The executables no longer have the absolute path of the source tree.

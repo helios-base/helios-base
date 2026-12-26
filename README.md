@@ -11,40 +11,57 @@ All programs can work with rcssserver-16.
 
 The latest helios-base requires:
  - A C++20 compiler (the CI uses GCC 13 and 15)
+ - CMake 3.16 or later
  - librcsc 20261225.01 or later (the `develop` branch) https://github.com/helios-base/librcsc
 
 In the case of Ubuntu 24.04 or later, execute the following commands for installing a basic development environment:
 ```
 sudo apt update
-sudo apt install build-essential autoconf automake
+sudo apt install build-essential cmake
 ```
 And, install librcsc.
 librcsc needs some other packages (e.g. Boost). See the README of librcsc.
 If you update librcsc, rebuild helios-base too.
 
-To build binaries, execute commands from the root of source directory:
+To build binaries, execute the following command from the root of source directory:
+```
+./cmake-helper.sh build
+```
+`cmake-helper.sh` prints the cmake commands that it runs.
+The executables and the start script are made in `build/bin`.
+
+To start the team, run rcssserver, and invoke the start script in `build/bin`:
+```
+cd build/bin
+./start.sh
+```
+
+The formations and the configuration files in `build/bin` are symbolic links to the files in `src`.
+If you edit them, you do not need to build again.
+
+To run the tests, execute `./cmake-helper.sh test`.
+To make a package to run the team in another computer or in a tournament, see [Packaging](docs/build.md#packaging).
+See `./cmake-helper.sh help` for the other commands, and [docs/build.md](docs/build.md) for the details.
+
+### If librcsc is not found
+
+helios-base looks for librcsc in `~/.local` and `~/local`.
+If you installed librcsc to another location, specify it as follows:
+```
+CMAKE_ARGS="-DLIBRCSC_INSTALL_DIR=/path/to/librcsc" ./cmake-helper.sh build
+```
+
+### Building with Autotools
+
+You can also use Autotools (`sudo apt install autoconf automake`):
 ```
 ./bootstrap
 ./configure
 make
 ```
-
-To start the agent2d team, invoke the start script in `src` directory.
-```
-./start.sh
-```
-
-## Configuring
-
-You may need to configure the build settings if you installed librcsc to an unusual location. 
-You can specify the installed location of librcsc by using `--with-librcsc` option as follows:
-```
-./configure --with-librcsc=/path/to/librcsc
-```
-Usually, this value is the same as `--prefix` option of configuring librcsc.
-You may also need to set the environment variable `LD_LIBRARY_PATH`.
-
-See `./configure --help` for others options.
+In this case, invoke `./start.sh` in `src`.
+If you installed librcsc to an unusual location, use `./configure --with-librcsc=/path/to/librcsc`.
+See [docs/build.md](docs/build.md#building-with-autotools) for the details.
 
 
 ## References

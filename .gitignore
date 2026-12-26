@@ -42,8 +42,9 @@ Makefile.in
 # Histories of the formation editor
 .formation-history/
 
-# Archives made by eval/archive.sh
+# Archives made by eval/archive.sh and tournament/archive.sh
 /eval/*.tar.gz
+/tournament/*.tar.gz
 
 # Working files of Claude Code (scripts, images, logs)
 /.tmp/

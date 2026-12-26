@@ -75,23 +75,33 @@ jobs:
         run: sudo apt-get purge -y 'libboost*-dev'
 
       # CMake
-      # Give the number of the jobs. "--parallel" without a number runs "make -j",
-      # which compiles all the files at once and needs more memory than the runner has.
+      # cmake-helper.sh gives the number of the jobs. "cmake --build --parallel"
+      # without a number runs "make -j", which compiles all the files at once
+      # and needs more memory than the runner has.
       - name: Build (CMake)
         if: matrix.build == 'cmake'
-        run: |
-          cmake -S . -B build
-          cmake --build build --parallel "$(nproc)"
+        run: ./cmake-helper.sh build
 
-      # C++20 without the GNU extensions (-std=c++20), also with a compiler
-      # whose default mode is gnu++20, simulated by CXXFLAGS (configure only)
+      - name: Test (CMake)
+        if: matrix.build == 'cmake'
+        run: ./cmake-helper.sh test
+
+      # C++20 without the GNU extensions (-std=c++20) also with a compiler whose
+      # default mode is gnu++20, simulated by CXXFLAGS (configure only). The
+      # build directory above is checked by the test cxx_standard.
       # (docs/plan/2026-12-21-00_cxx20-cmake.md S1, S3)
-      - name: Check the C++ standard (CMake)
+      - name: Check the C++ standard with -std=gnu++20 (CMake)
         if: matrix.build == 'cmake'
         run: |
-          test/check_cxx_standard.sh build
           CXXFLAGS=-std=gnu++20 cmake -S . -B build-gnu20
           test/check_cxx_standard.sh build-gnu20
+
+      # librcsc without librcscConfig.cmake, i.e. installed by Autotools
+      # (configure only)
+      # (docs/plan/2026-12-21-00_cxx20-cmake.md S9)
+      - name: Check cmake/FindLibrcsc.cmake (CMake)
+        if: matrix.build == 'cmake'
+        run: cmake -S . -B build-find-module -DCMAKE_DISABLE_FIND_PACKAGE_librcsc=ON
 
       # Autotools
       - name: Configure (Autotools)
@@ -121,6 +131,7 @@ jobs:
             build/CMakeFiles/CMakeOutput.log
             build/CMakeFiles/CMakeError.log
             build/CMakeFiles/CMakeConfigureLog.yaml
+            build/Testing/Temporary/LastTest.log
             config.log
             helios-base-*/_build/sub/config.log
           if-no-files-found: ignore

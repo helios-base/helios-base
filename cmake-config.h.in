@@ -1,5 +1,6 @@
-
+/* config.h of the CMake build. The Autotools build generates its own config.h
+   from config.h.in, which is made by autoheader. */
 
 #define PACKAGE_NAME "helios-base"
 
-#define VERSION @helios-base_VERSION@
+#define VERSION "@PROJECT_VERSION@"
