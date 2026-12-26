@@ -75,11 +75,13 @@ jobs:
         run: sudo apt-get purge -y 'libboost*-dev'
 
       # CMake
+      # Give the number of the jobs. "--parallel" without a number runs "make -j",
+      # which compiles all the files at once and needs more memory than the runner has.
       - name: Build (CMake)
         if: matrix.build == 'cmake'
         run: |
           cmake -S . -B build
-          cmake --build build --parallel
+          cmake --build build --parallel "$(nproc)"
 
       # C++20 without the GNU extensions (-std=c++20), also with a compiler
       # whose default mode is gnu++20, simulated by CXXFLAGS (configure only)
