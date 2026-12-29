@@ -18,7 +18,7 @@ For a quick start, see [README.md](../README.md).
 | Software | Version | Note |
 |---|---|---|
 | C++ compiler | C++20 | Both CMake and Autotools compile helios-base with `-std=c++20` (without the GNU extensions). The CI uses GCC 13 and 15 |
-| librcsc | 20261225.01 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
+| librcsc | 20261229.01 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
 | CMake | 3.16 or later | for the CMake build (recommended) |
 | Autoconf / Automake | | for the Autotools build |
 | rcssserver | | to run games |
@@ -134,16 +134,32 @@ The configuration shows which one is used, for example:
 
 ### The version of librcsc
 
-helios-base requires librcsc 20261225.01 or later. Both CMake and `configure` check it,
+helios-base requires librcsc 20261229.01 or later. Both CMake and `configure` check it,
 and stop with a message if librcsc is older:
 
 ```
-librcsc 20261225.01 or later is required, but librcsc without the version
-number (older than 20261225.01) was found:
+librcsc 20261229.01 or later is required, but librcsc 20261227.01 was
+found:
 ```
 
 Update librcsc and configure again.
 CMake skips an older `librcscConfig.cmake` if there is a newer one in another directory above.
+
+The programs (`sample_player`, `sample_coach`, and `sample_trainer`) also check, when they start,
+that librcsc loaded at run time is the same version as the one used to build them, and stop with a message if not:
+
+```
+librcsc 20261227.01 is loaded, but this program is compiled with librcsc 20261229.01.
+Rebuild this program if librcsc has been updated, or remove the directory of another librcsc from LD_LIBRARY_PATH.
+```
+
+The file name of librcsc (`librcsc.so.20`) does not change with its version, so the dynamic linker may load another librcsc.
+`start.sh` adds the directory of librcsc used to build helios-base to the beginning of `LD_LIBRARY_PATH`,
+but a program run directly may load another librcsc in a directory of `LD_LIBRARY_PATH`.
+Also, if librcsc is updated in the same directory, rebuild helios-base.
+
+The check is in `src/*/main_*.cpp`, and runs before the global variable `agent` is constructed, because its constructor calls librcsc.
+If you add a global variable whose constructor calls librcsc to these files, define it after `librcsc_version_checked`.
 
 If your team needs a newer librcsc, change the version in both `CMakeLists.txt` (`HELIOS_BASE_LIBRCSC_REQUIRED_VERSION`) and `configure.ac`.
 
@@ -270,6 +286,7 @@ It runs the following tests by CTest. The CI (GitHub Actions) also runs them.
 | Test | What it checks |
 |---|---|
 | `smoke_help_player`, `smoke_help_coach`, `smoke_help_trainer` | the programs start and print the usage (`test/smoke_help.sh`) |
+| `library_version_player`, `library_version_coach`, `library_version_trainer` | the programs stop with a message if librcsc loaded at run time is another version (`test/check_library_version.sh`). A small library loaded by `LD_PRELOAD` (`test/fake_librcsc_version.cpp`) makes librcsc look like another version |
 | `run_directory` | `build/bin` has the links to `src/` and all the files that `start.sh` uses (`test/check_run_dir.sh`) |
 | `package` | `make-package.sh` makes a package with the files needed, and the executables in it start after it is moved (`test/check_package.sh`) |
 | `source_lists` | `CMakeLists.txt` and `Makefile.am` have the same source files (`test/check_source_lists.sh`) |

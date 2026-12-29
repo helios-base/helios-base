@@ -32,6 +32,7 @@
 
 #include <rcsc/common/abstract_client.h>
 #include <rcsc/param/cmd_line_parser.h>
+#include <rcsc/version.h>
 
 #include <iostream>
 #include <cstdlib> // exit
@@ -40,6 +41,37 @@
 #include <csignal> // sigaction
 
 namespace {
+
+/*-------------------------------------------------------------------*/
+/*!
+  \brief check that librcsc loaded at run time is the same version as the
+  header files used to build this program, and stop the program if not.
+
+  The dynamic linker does not distinguish the versions of librcsc, so another
+  librcsc (e.g. an old one in LD_LIBRARY_PATH) may be loaded, and the program
+  may work wrongly without an error.
+
+  This is called to initialize librcsc_version_checked below, not in main(),
+  because the constructor of agent, which runs before main(), calls librcsc.
+  The global variables in one source file are initialized in the order of
+  their definitions, so librcsc_version_checked must be defined before agent.
+ */
+bool
+check_librcsc_version()
+{
+    if ( ! rcsc::check_library_version() )
+    {
+        std::cerr << "librcsc " << rcsc::version() << " is loaded, but this program"
+                  << " is compiled with librcsc " << RCSC_VERSION_STRING << ".\n"
+                  << "Rebuild this program if librcsc has been updated,"
+                  << " or remove the directory of another librcsc from LD_LIBRARY_PATH."
+                  << std::endl;
+        std::exit( EXIT_FAILURE );
+    }
+    return true;
+}
+
+[[maybe_unused]] const bool librcsc_version_checked = check_librcsc_version();
 
 SampleCoach agent;
 std::shared_ptr< rcsc::AbstractClient > client;
