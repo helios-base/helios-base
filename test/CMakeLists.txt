@@ -14,6 +14,27 @@ add_test(NAME smoke_help_trainer
   COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/smoke_help.sh $<TARGET_FILE:sample_trainer> Trainer
   )
 
+# the programs stop if librcsc loaded at run time is another version
+# (https://github.com/helios-base/helios-base/issues/55).
+# The fake library, loaded by LD_PRELOAD, makes librcsc look like another
+# version. It uses only the header files of librcsc, and is not linked with it.
+add_library(fake_librcsc_version MODULE fake_librcsc_version.cpp)
+target_include_directories(fake_librcsc_version PRIVATE
+  $<TARGET_PROPERTY:librcsc::rcsc,INTERFACE_INCLUDE_DIRECTORIES>
+  )
+add_test(NAME library_version_player
+  COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_library_version.sh
+    $<TARGET_FILE:sample_player> $<TARGET_FILE:fake_librcsc_version>
+  )
+add_test(NAME library_version_coach
+  COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_library_version.sh
+    $<TARGET_FILE:sample_coach> $<TARGET_FILE:fake_librcsc_version>
+  )
+add_test(NAME library_version_trainer
+  COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_library_version.sh
+    $<TARGET_FILE:sample_trainer> $<TARGET_FILE:fake_librcsc_version>
+  )
+
 # the run directory build/bin (D4, S11)
 add_test(NAME run_directory
   COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_run_dir.sh

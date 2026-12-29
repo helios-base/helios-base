@@ -64,3 +64,10 @@ Each item has the date when the change was made.
   (`const rcsc::PlayerPredicate &`), as `rcsc::WorldModel::getPlayers()` of librcsc does, and no longer deletes it.
   A team derived from helios-base that calls it with `new` must pass the predicate as an object,
   e.g. `state.getPlayers( OpponentOrUnknownPlayerPredicate( wm ) )`. A call with `new` does not compile.
+- (2026-12-29) librcsc 20261229.01 or later is now required. CMake and `configure` stop with a message if librcsc is older.
+- (2026-12-29) The programs check, when they start, that librcsc loaded at run time is the same version as the one used to build them,
+  and stop with a message if not (by `rcsc::check_library_version()` of librcsc).
+  Another librcsc (e.g. an old one in `LD_LIBRARY_PATH`) may be loaded, because the file name of librcsc does not change with its version,
+  and then the programs could work wrongly without an error.
+  See [docs/build.md](docs/build.md#the-version-of-librcsc).
+  The tests `library_version_*` (CTest and the CI) check it.

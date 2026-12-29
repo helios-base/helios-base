@@ -29,9 +29,10 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 # librcsc (docs/plan/2026-12-21-00_cxx20-cmake.md S9, D11)
 # Boost and zlib are not checked: helios-base does not use them, and
 # librcsc.so is linked with zlib by itself (D6, S6).
+# 20261229.01 adds rcsc::check_library_version(), which the main() files use.
 #
 # NOTE: Update the required version in configure.ac at the same time.
-set(HELIOS_BASE_LIBRCSC_REQUIRED_VERSION 20261225.01)
+set(HELIOS_BASE_LIBRCSC_REQUIRED_VERSION 20261229.01)
 # LIBRCSC_INSTALL_DIR and the environment variable LIBRCSC_PREFIX are
 # searched before the other places.
 set(LIBRCSC_INSTALL_DIR "$ENV{HOME}/.local;$ENV{HOME}/local" CACHE PATH "The path where librcsc is installed.")

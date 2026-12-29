@@ -20,9 +20,11 @@ EXTRA_DIST = \
 	src/trainer/CMakeLists.txt \
 	test/CMakeLists.txt \
 	test/check_cxx_standard.sh \
+	test/check_library_version.sh \
 	test/check_package.sh \
 	test/check_run_dir.sh \
 	test/check_source_lists.sh \
+	test/fake_librcsc_version.cpp \
 	test/run_game.sh \
 	test/smoke_help.sh \
 	docs/build.md \
