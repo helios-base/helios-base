@@ -237,21 +237,16 @@ PredictState::updateLines()
 
  */
 AbstractPlayerObject::Cont
-PredictState::getPlayers( const PlayerPredicate * predicate ) const
+PredictState::getPlayers( const PlayerPredicate & predicate ) const
 {
     AbstractPlayerObject::Cont ret;
-
-    if ( ! predicate )
-    {
-        return ret;
-    }
 
     for ( PredictPlayerObject::Cont::const_iterator it = M_our_players.begin(),
               end = M_our_players.end();
           it != end;
           ++it )
     {
-        if ( (*predicate)( **it ) )
+        if ( predicate( **it ) )
         {
             ret.push_back( &(**it) );
         }
@@ -262,13 +257,11 @@ PredictState::getPlayers( const PlayerPredicate * predicate ) const
           it != end;
           ++it )
     {
-        if ( (*predicate)( **it ) )
+        if ( predicate( **it ) )
         {
             ret.push_back( *it );
         }
     }
-
-    delete predicate;
 
     return ret;
 }

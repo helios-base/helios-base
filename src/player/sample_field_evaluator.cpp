@@ -189,7 +189,7 @@ evaluate_state( const PredictState & state )
     //
     if ( FieldAnalyzer::can_shoot_from( holder->unum() == state.self().unum(),
                                         holder->pos(),
-                                        state.getPlayers( new OpponentOrUnknownPlayerPredicate( state.ourSide() ) ),
+                                        state.getPlayers( OpponentOrUnknownPlayerPredicate( state.ourSide() ) ),
                                         VALID_PLAYER_THRESHOLD ) )
     {
         point += 1.0e+6;

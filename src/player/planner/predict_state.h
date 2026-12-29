@@ -245,7 +245,7 @@ public:
           return M_world->audioMemory();
       }
 
-    rcsc::AbstractPlayerObject::Cont getPlayers( const rcsc::PlayerPredicate * predicate ) const;
+    rcsc::AbstractPlayerObject::Cont getPlayers( const rcsc::PlayerPredicate & predicate ) const;
 };
 
 #endif
