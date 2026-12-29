@@ -60,3 +60,7 @@ Each item has the date when the change was made.
     (they always connected to `localhost`), and the coach uses the correct port.
 - (2026-12-26) In the CMake build, the file names in the debug logs are the paths from the directory of each program, as in the Autotools build.
   The executables no longer have the absolute path of the source tree.
+- (2026-12-29) `PredictState::getPlayers()` (`src/player/planner/predict_state.h`) receives the player predicate by reference
+  (`const rcsc::PlayerPredicate &`), as `rcsc::WorldModel::getPlayers()` of librcsc does, and no longer deletes it.
+  A team derived from helios-base that calls it with `new` must pass the predicate as an object,
+  e.g. `state.getPlayers( OpponentOrUnknownPlayerPredicate( wm ) )`. A call with `new` does not compile.

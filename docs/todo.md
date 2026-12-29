@@ -24,5 +24,6 @@ This file records the work that a plan in `docs/plan/` left out of its scope or 
   - (2026-12-26) The name agent2d was removed when the Quick Start was rewritten for CMake. The other two remain. (§4.2.2)
 - [ ] (2026-12-21) Clean up the old documents `README`, `README.en`, `NEWS`, `NEWS.en`, and `ChangeLog`. (§8)
 - [ ] (2026-12-21) Check the build with clang. (§8)
-- [ ] (2026-12-26) Change `PredictState::getPlayers( const PlayerPredicate * )` (`src/player/planner/predict_state.h`; called in `actgen_shoot.cpp` and `sample_field_evaluator.cpp`) to receive the predicate by reference, as `WorldModel::getPlayers()` of librcsc does.
+- [x] (2026-12-26) Change `PredictState::getPlayers( const PlayerPredicate * )` (`src/player/planner/predict_state.h`; called in `actgen_shoot.cpp` and `sample_field_evaluator.cpp`) to receive the predicate by reference, as `WorldModel::getPlayers()` of librcsc does.
   This is the optional part of https://github.com/helios-base/helios-base/issues/51 . It does not cause any warning. (S22, §8)
+  - (2026-12-29) Done without a plan. `PredictState::getPlayers()` receives `const PlayerPredicate &` and no longer deletes the predicate, and the two calls pass the predicates without `new`.

@@ -67,7 +67,7 @@ ActGen_Shoot::generate( std::vector< ActionStatePair > * result,
     }
 
 
-    AbstractPlayerObject::Cont opponents = state.getPlayers( new OpponentOrUnknownPlayerPredicate( wm ) );
+    AbstractPlayerObject::Cont opponents = state.getPlayers( OpponentOrUnknownPlayerPredicate( wm ) );
 
     if ( ! FieldAnalyzer::can_shoot_from( holder->unum() == wm.self().unum(),
                                           holder->pos(),
