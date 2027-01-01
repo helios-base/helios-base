@@ -33,9 +33,13 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 # 20270101.01 adds the option --transport of the agents, which the scripts
 # (src/*.sh.in) pass. An older librcsc ignores it and connects by UDP
 # (https://github.com/helios-base/helios-base/issues/58).
+# 20270101.02 adds the functions that take std::unique_ptr (e.g.
+# PlayerAgent::setNeckAction()), and 20270101.03 adds copy() of the actions,
+# which the derived classes override instead of clone()
+# (https://github.com/helios-base/helios-base/issues/60).
 #
 # NOTE: Update the required version in configure.ac at the same time.
-set(HELIOS_BASE_LIBRCSC_REQUIRED_VERSION 20270101.01)
+set(HELIOS_BASE_LIBRCSC_REQUIRED_VERSION 20270101.03)
 # LIBRCSC_INSTALL_DIR and the environment variable LIBRCSC_PREFIX are
 # searched before the other places.
 set(LIBRCSC_INSTALL_DIR "$ENV{HOME}/.local;$ENV{HOME}/local" CACHE PATH "The path where librcsc is installed.")

@@ -98,7 +98,7 @@ RoleCenterForward::doKick( PlayerAgent * agent )
     }
 
     Body_HoldBall().execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }
 
 /*-------------------------------------------------------------------*/

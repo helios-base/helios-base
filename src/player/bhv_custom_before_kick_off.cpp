@@ -55,7 +55,7 @@ Bhv_CustomBeforeKickOff::execute( PlayerAgent * agent )
          && wm.time().stopped() < 5 )
     {
         agent->doTurn( 0.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return false;
     }
 
@@ -63,7 +63,7 @@ Bhv_CustomBeforeKickOff::execute( PlayerAgent * agent )
          && wm.self().vel().r() > 0.05 )
     {
         agent->doTurn( 180.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return true;
     }
 
@@ -176,7 +176,7 @@ Bhv_CustomBeforeKickOff::execute( PlayerAgent * agent )
     if ( tmpr > 1.0 )
     {
         agent->doMove( M_move_point.x, M_move_point.y );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return true;
     }
 

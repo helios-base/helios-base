@@ -184,7 +184,7 @@ Bhv_PenaltyKick::doKickerWait( PlayerAgent * agent )
                         0.3,
                         ServerParam::i().maxDashPower()
                         ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
     }
 #else
     const WorldModel & wm = agent->world();
@@ -239,7 +239,7 @@ Bhv_PenaltyKick::doKickerWait( PlayerAgent * agent )
                     0.5,
                     ServerParam::i().maxDashPower()
                     ).execute( agent );
-    agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
 #endif
     return true;
 }
@@ -261,11 +261,11 @@ Bhv_PenaltyKick::doKickerSetup( PlayerAgent * agent )
         Body_TurnToPoint( goal_c ).execute( agent );
         if ( opp_goalie )
         {
-            agent->setNeckAction( new Neck_TurnToPoint( opp_goalie->pos() ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( opp_goalie->pos() ) );
         }
         else
         {
-            agent->setNeckAction( new Neck_TurnToPoint( goal_c ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( goal_c ) );
         }
     }
 
@@ -332,18 +332,18 @@ Bhv_PenaltyKick::doKicker( PlayerAgent * agent )
 
         if ( wm.ball().posCount() > 0 )
         {
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         }
         else
         {
             const AbstractPlayerObject * opp_goalie = agent->world().getTheirGoalie();
             if ( opp_goalie )
             {
-                agent->setNeckAction( new Neck_TurnToPoint( opp_goalie->pos() ) );
+                agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( opp_goalie->pos() ) );
             }
             else
             {
-                agent->setNeckAction( new Neck_ScanField() );
+                agent->setNeckAction( std::make_unique< Neck_ScanField >() );
             }
         }
 
@@ -381,7 +381,7 @@ Bhv_PenaltyKick::doOneKickShoot( PlayerAgent* agent )
                         0.4,
                         ServerParam::i().maxDashPower()
                         ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -393,12 +393,12 @@ Bhv_PenaltyKick::doOneKickShoot( PlayerAgent* agent )
         const AbstractPlayerObject * opp_goalie = agent->world().getTheirGoalie();
         if ( opp_goalie )
         {
-            agent->setNeckAction( new Neck_TurnToPoint( opp_goalie->pos() ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( opp_goalie->pos() ) );
         }
         else
         {
             Vector2D goal_c = ServerParam::i().theirTeamGoalPos();
-            agent->setNeckAction( new Neck_TurnToPoint( goal_c ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( goal_c ) );
         }
         return true;
     }
@@ -468,7 +468,7 @@ Bhv_PenaltyKick::doShoot( PlayerAgent * agent )
                         shot_speed,
                         shot_speed * 0.96,
                         2 ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToPoint( shot_point ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( shot_point ) );
         return true;
     }
 
@@ -825,11 +825,11 @@ Bhv_PenaltyKick::doDribble( PlayerAgent * agent )
 
     if ( opp_goalie )
     {
-        agent->setNeckAction( new Neck_TurnToPoint( opp_goalie->pos() ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( opp_goalie->pos() ) );
     }
     else
     {
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     }
 
     return true;
@@ -869,7 +869,7 @@ Bhv_PenaltyKick::doGoalieWait( PlayerAgent* agent )
     if ( agent->world().self().pos().dist2( wait_pos ) < 1.0 )
     {
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
     else
     {
@@ -877,11 +877,11 @@ Bhv_PenaltyKick::doGoalieWait( PlayerAgent* agent )
                         0.5,
                         dash_power
                         ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToPoint( face_point ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( face_point ) );
     }
 #else
     Body_TurnToBall().execute( agent );
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 #endif
     return true;
 }
@@ -901,7 +901,7 @@ Bhv_PenaltyKick::doGoalieSetup( PlayerAgent * agent )
                          ServerParam::i().maxDashPower()
                          ).execute( agent ) )
     {
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -912,7 +912,7 @@ Bhv_PenaltyKick::doGoalieSetup( PlayerAgent * agent )
         Body_TurnToPoint( face_point ).execute( agent );
     }
 
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 
     return true;
 }
@@ -945,7 +945,7 @@ Bhv_PenaltyKick::doGoalie( PlayerAgent* agent )
     if ( wm.self().isKickable() )
     {
         Body_ClearBall().execute( agent );
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -1005,7 +1005,7 @@ Bhv_PenaltyKick::doGoalieBasicMove( PlayerAgent * agent )
                 agent->debugClient().addMessage( "Intercept" );
                 dlog.addText( Logger::TEAM,
                               __FILE__": goalieBasicMove. do intercept " );
-                agent->setNeckAction( new Neck_TurnToBall() );
+                agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
                 return true;
             }
         }
@@ -1052,7 +1052,7 @@ Bhv_PenaltyKick::doGoalieBasicMove( PlayerAgent * agent )
         }
         Body_TurnToAngle( face_angle ).execute( agent );
     }
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 
     return true;
 }
@@ -1194,7 +1194,7 @@ Bhv_PenaltyKick::doGoalieSlideChase( PlayerAgent* agent )
             face_point.y = -100.0;
         }
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -1207,7 +1207,7 @@ Bhv_PenaltyKick::doGoalieSlideChase( PlayerAgent* agent )
          || ! ball_ray.inRightDir( intersection ) )
     {
         Body_Intercept( false ).execute( agent ); // goalie mode
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -1215,7 +1215,7 @@ Bhv_PenaltyKick::doGoalieSlideChase( PlayerAgent* agent )
          < ServerParam::i().catchAreaLength() * 0.7 )
     {
         Body_StopDash( false ).execute( agent ); // not save recovery
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         return true;
     }
 
@@ -1226,6 +1226,6 @@ Bhv_PenaltyKick::doGoalieSlideChase( PlayerAgent* agent )
         dash_power = ServerParam::i().minDashPower();
     }
     agent->doDash( dash_power );
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     return true;
 }

@@ -122,7 +122,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
     //
     if ( Bhv_PlannedAction().execute( agent ) )
     {
-        agent->setIntention( new IntentionWaitAfterSetPlayKick() );
+        agent->setIntention( std::make_unique< IntentionWaitAfterSetPlayKick >() );
         agent->debugClient().addMessage( "KickIn:Plan" );
         return;
     }
@@ -146,7 +146,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
     //         Body_KickOneStep( target_point,
     //                           ball_speed
     //                           ).execute( agent );
-    //         agent->setNeckAction( new Neck_ScanField() );
+    //         agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     //         return;
     //     }
     // }
@@ -199,7 +199,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
             Body_KickOneStep( target_point,
                               ball_speed
                               ).execute( agent );
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
             return;
         }
     }
@@ -219,7 +219,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
                       __FILE__":  clear. turn to ball" );
 
         Body_TurnToBall().execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return;
     }
 
@@ -234,7 +234,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
         dlog.addText( Logger::TEAM,
                       __FILE__": advance(1)" );
         Body_AdvanceBall().execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return;
     }
 
@@ -259,7 +259,7 @@ Bhv_SetPlayKickIn::doKick( PlayerAgent * agent )
         Body_KickOneStep( target_point,
                           ServerParam::i().ballSpeedMax()
                           ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     }
 }
 
@@ -290,7 +290,7 @@ Bhv_SetPlayKickIn::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) delaying" );
 
         Body_TurnToPoint( Vector2D( 0.0, 0.0 ) ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -301,7 +301,7 @@ Bhv_SetPlayKickIn::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) no teammate" );
 
         Body_TurnToPoint( Vector2D( 0.0, 0.0 ) ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -312,7 +312,7 @@ Bhv_SetPlayKickIn::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) wait teammates" );
 
         Body_TurnToBall().execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -330,7 +330,7 @@ Bhv_SetPlayKickIn::doKickWait( PlayerAgent * agent )
          || wm.self().stamina() < ServerParam::i().staminaMax() * 0.9 )
     {
         Body_TurnToBall().execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 
         agent->debugClient().addMessage( "KickIn:Wait%d", wm.getSetPlayCount() );
         dlog.addText( Logger::TEAM,
@@ -426,22 +426,22 @@ Bhv_SetPlayKickIn::doMove( PlayerAgent * agent )
         if ( ! wm.self().staminaModel().capacityIsEmpty() )
         {
             agent->debugClient().addMessage( "Sayw" );
-            agent->addSayMessage( new WaitRequestMessage() );
+            agent->addSayMessage( std::make_unique< WaitRequestMessage >() );
         }
     }
 
     if ( kicker_ball_dist > 3.0 )
     {
-        agent->setViewAction( new View_Wide() );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setViewAction( std::make_unique< View_Wide >() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     }
     else if ( wm.ball().distFromSelf() > 10.0
               || kicker_ball_dist > 1.0 )
     {
-        agent->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
     }
     else
     {
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
 }

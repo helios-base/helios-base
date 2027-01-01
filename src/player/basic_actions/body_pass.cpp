@@ -137,10 +137,10 @@ Body_Pass::execute( PlayerAgent * agent )
         Vector2D target_buf = target_point - agent->world().self().pos();
         target_buf.setLength( 1.0 );
 
-        agent->addSayMessage( new PassMessage( receiver,
-                                               target_point + target_buf,
-                                               agent->effector().queuedNextBallPos(),
-                                               agent->effector().queuedNextBallVel() ) );
+        agent->addSayMessage( std::make_unique< PassMessage >( receiver,
+                                                               target_point + target_buf,
+                                                               agent->effector().queuedNextBallPos(),
+                                                               agent->effector().queuedNextBallVel() ) );
     }
 
     return true;

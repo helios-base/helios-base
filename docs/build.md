@@ -18,7 +18,7 @@ For a quick start, see [README.md](../README.md).
 | Software | Version | Note |
 |---|---|---|
 | C++ compiler | C++20 | Both CMake and Autotools compile helios-base with `-std=c++20` (without the GNU extensions). The CI uses GCC 13 and 15 |
-| librcsc | 20270101.01 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
+| librcsc | 20270101.03 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
 | CMake | 3.16 or later | for the CMake build (recommended) |
 | Autoconf / Automake | | for the Autotools build |
 | rcssserver | | to run games |
@@ -134,11 +134,11 @@ The configuration shows which one is used, for example:
 
 ### The version of librcsc
 
-helios-base requires librcsc 20270101.01 or later. Both CMake and `configure` check it,
+helios-base requires librcsc 20270101.03 or later. Both CMake and `configure` check it,
 and stop with a message if librcsc is older:
 
 ```
-librcsc 20270101.01 or later is required, but librcsc 20261229.01 was
+librcsc 20270101.03 or later is required, but librcsc 20270101.01 was
 found:
 ```
 
@@ -149,7 +149,7 @@ The programs (`sample_player`, `sample_coach`, and `sample_trainer`) also check,
 that librcsc loaded at run time is the same version as the one used to build them, and stop with a message if not:
 
 ```
-librcsc 20261229.01 is loaded, but this program is compiled with librcsc 20270101.01.
+librcsc 20270101.01 is loaded, but this program is compiled with librcsc 20270101.03.
 Rebuild this program if librcsc has been updated, or remove the directory of another librcsc from LD_LIBRARY_PATH.
 ```
 

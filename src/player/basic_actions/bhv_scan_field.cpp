@@ -61,14 +61,14 @@ Bhv_ScanField::execute( PlayerAgent * agent )
         dlog.addText( Logger::ACTION,
                       __FILE__": invalid my pos" );
         agent->doTurn( 60.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return true;
     }
 
     if ( wm.ball().posValid() )
     {
 //         agent->doTurn( 90.0 );
-//         agent->setNeckAction( new Neck_ScanField() );
+//         agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         scanAllField( agent );
         return true;
     }
@@ -91,7 +91,7 @@ Bhv_ScanField::findBall( PlayerAgent * agent )
         dlog.addText( Logger::ACTION,
                       __FILE__": (findBall) no see info after the previous decision" );
         agent->doTurn( 0.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( wm.self().neck() ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( wm.self().neck() ) );
         return;
     }
 
@@ -100,7 +100,7 @@ Bhv_ScanField::findBall( PlayerAgent * agent )
     if ( agent->effector().queuedNextViewWidth().type() != ViewWidth::WIDE )
     {
         //agent->doChangeView( ViewWidth::WIDE );
-        agent->setViewAction( new View_Wide() );
+        agent->setViewAction( std::make_unique< View_Wide >() );
     }
 
     Vector2D mynext
@@ -148,13 +148,13 @@ Bhv_ScanField::scanAllField( PlayerAgent * agent )
         dlog.addText( Logger::ACTION,
                       __FILE__":scanAllField) no see info after the previous decision" );
         agent->doTurn( 0.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( wm.self().neck() ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( wm.self().neck() ) );
         return;
     }
 
     if ( agent->effector().queuedNextViewWidth().type() != ViewWidth::WIDE )
     {
-        agent->setViewAction( new View_Wide() );
+        agent->setViewAction( std::make_unique< View_Wide >() );
 
         dlog.addText( Logger::ACTION,
                       __FILE__": (scanAllField)" );
@@ -166,5 +166,5 @@ Bhv_ScanField::scanAllField( PlayerAgent * agent )
         * 0.5;
 
     agent->doTurn( turn_moment ); // current width
-    agent->setNeckAction( new Neck_TurnToRelative( wm.self().neck() ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( wm.self().neck() ) );
 }

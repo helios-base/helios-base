@@ -56,7 +56,7 @@ Bhv_Emergency::execute( PlayerAgent * agent )
 
     if ( agent->world().self().viewQuality() != ViewQuality::HIGH )
     {
-        agent->setViewAction( new View_Synch() );
+        agent->setViewAction( std::make_unique< View_Synch >() );
     }
 
     return Bhv_ScanField().execute( agent );

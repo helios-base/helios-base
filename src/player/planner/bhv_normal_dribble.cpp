@@ -283,14 +283,14 @@ IntentionNormalDribble::execute( PlayerAgent * agent )
             dlog.addText( Logger::DRIBBLE,
                           __FILE__": (intention:execute) default view synch" );
             agent->debugClient().addMessage( "ViewSynch" );
-            agent->setViewAction( new View_Synch() );
+            agent->setViewAction( std::make_unique< View_Synch >() );
         }
         else
         {
             dlog.addText( Logger::DRIBBLE,
                           __FILE__": (intention:execute) default view normal" );
             agent->debugClient().addMessage( "ViewNormal" );
-            agent->setViewAction( new View_Normal() );
+            agent->setViewAction( std::make_unique< View_Normal >() );
         }
     }
     else
@@ -298,7 +298,7 @@ IntentionNormalDribble::execute( PlayerAgent * agent )
         dlog.addText( Logger::DRIBBLE,
                       __FILE__": (intention:execute) registered view" );
         agent->debugClient().addMessage( "ViewRegisterd" );
-        agent->setViewAction( M_view_action->clone() );
+        agent->setViewAction( M_view_action->copy() );
     }
 
     if ( ! M_neck_action )
@@ -306,14 +306,14 @@ IntentionNormalDribble::execute( PlayerAgent * agent )
         dlog.addText( Logger::DRIBBLE,
                       __FILE__": (intention:execute) default turn_neck scan field" );
         agent->debugClient().addMessage( "NeckScan" );
-        agent->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
     }
     else
     {
         dlog.addText( Logger::DRIBBLE,
                       __FILE__": (intention:execute) registered turn_neck" );
         agent->debugClient().addMessage( "NeckRegistered" );
-        agent->setNeckAction( M_neck_action->clone() );
+        agent->setNeckAction( M_neck_action->copy() );
     }
 
     M_last_execute_time = wm.time();
@@ -672,30 +672,30 @@ Bhv_NormalDribble::execute( PlayerAgent * agent )
     }
 
 
-   agent->setIntention( new IntentionNormalDribble( M_target_point,
-                                                    M_turn_step,
-                                                    M_total_step - M_turn_step - 1, // n_dash
-                                                    wm.time() ) );
+   agent->setIntention( std::make_unique< IntentionNormalDribble >( M_target_point,
+                                                                    M_turn_step,
+                                                                    M_total_step - M_turn_step - 1, // n_dash
+                                                                    wm.time() ) );
 
    if ( ! M_view_action )
    {
        if ( M_turn_step + M_dash_step >= 3 )
        {
-           agent->setViewAction( new View_Normal() );
+           agent->setViewAction( std::make_unique< View_Normal >() );
        }
    }
    else
    {
-       agent->setViewAction( M_view_action->clone() );
+       agent->setViewAction( M_view_action->copy() );
    }
 
    if ( ! M_neck_action )
    {
-       agent->setNeckAction( new Neck_ScanField() );
+       agent->setNeckAction( std::make_unique< Neck_ScanField >() );
    }
    else
    {
-       agent->setNeckAction( M_neck_action->clone() );
+       agent->setNeckAction( M_neck_action->copy() );
    }
 
     return true;

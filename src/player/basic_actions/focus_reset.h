@@ -50,15 +50,15 @@ public:
       \param agent pointer to the agent itself
       \return true if action is performed
     */
-    bool execute( PlayerAgent * agent );
+    bool execute( PlayerAgent * agent ) override;
 
     /*!
       \brief create cloned object
       \return pointer to the cloned object
      */
-    FocusAction * clone() const
+    std::unique_ptr< FocusAction > copy() const override
       {
-          return new Focus_Reset();
+          return std::make_unique< Focus_Reset >();
       }
 };
 

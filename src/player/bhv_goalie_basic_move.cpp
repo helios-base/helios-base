@@ -128,7 +128,7 @@ Bhv_GoalieBasicMove::execute( PlayerAgent * agent )
     agent->debugClient().addMessage( "OnlyTurnNeck" );
 
     agent->doTurn( 0.0 );
-    agent->setNeckAction( new Neck_GoalieTurnNeck() );
+    agent->setNeckAction( std::make_unique< Neck_GoalieTurnNeck >() );
 
     return true;
 }
@@ -393,7 +393,7 @@ Bhv_GoalieBasicMove::doPrepareDeepCross( PlayerAgent * agent,
     agent->debugClient().setTarget( move_point );
 
     Body_TurnToAngle( body_angle ).execute( agent );
-    agent->setNeckAction( new Neck_GoalieTurnNeck() );
+    agent->setNeckAction( std::make_unique< Neck_GoalieTurnNeck >() );
     return true;
 }
 
@@ -437,7 +437,7 @@ Bhv_GoalieBasicMove::doStopAtMovePoint( PlayerAgent * agent,
         agent->debugClient().setTarget( move_point );
 
         Body_StopDash( true ).execute( agent ); // save recovery
-        agent->setNeckAction( new Neck_GoalieTurnNeck() );
+        agent->setNeckAction( std::make_unique< Neck_GoalieTurnNeck >() );
         return true;
     }
 
@@ -556,7 +556,7 @@ Bhv_GoalieBasicMove::doCorrectX( PlayerAgent * agent,
                 Body_TurnToAngle( body_angle ).execute( agent );
 
             }
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
             return true;
         }
 
@@ -636,7 +636,7 @@ Bhv_GoalieBasicMove::doCorrectBodyDir( PlayerAgent * agent,
         agent->debugClient().addMessage( "CorrectBody%s",
                                          consider_opp ? "WithOpp" : "" );
         Body_TurnToAngle( target_angle ).execute( agent );
-        agent->setNeckAction( new Neck_GoalieTurnNeck() );
+        agent->setNeckAction( std::make_unique< Neck_GoalieTurnNeck >() );
         return true;
     }
 
@@ -708,7 +708,7 @@ Bhv_GoalieBasicMove::doGoToMovePoint( PlayerAgent * agent,
         agent->debugClient().setTarget( move_point );
 
         agent->doDash( dash_power );
-        agent->setNeckAction( new Neck_GoalieTurnNeck() );
+        agent->setNeckAction( std::make_unique< Neck_GoalieTurnNeck >() );
     }
     else
     {
@@ -773,6 +773,6 @@ Bhv_GoalieBasicMove::doGoToPointLookBall( PlayerAgent * agent,
                           body_angle.degree() );
         }
 
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
 }

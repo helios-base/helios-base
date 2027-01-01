@@ -689,5 +689,5 @@ Bhv_SetPlay::doBasicTheirSetPlayMove( PlayerAgent * agent )
         Body_TurnToAngle( body_angle ).execute( agent );
     }
 
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 }

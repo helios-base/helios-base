@@ -57,25 +57,6 @@ using namespace rcsc;
 /*!
 
 */
-Neck_DefaultInterceptNeck::~Neck_DefaultInterceptNeck()
-{
-    if ( M_default_view_act )
-    {
-        delete M_default_view_act;
-        M_default_view_act = static_cast< ViewAction * >( 0 );
-    }
-
-    if ( M_default_neck_act )
-    {
-        delete M_default_neck_act;
-        M_default_neck_act = static_cast< NeckAction * >( 0 );
-    }
-}
-
-/*-------------------------------------------------------------------*/
-/*!
-
-*/
 bool
 Neck_DefaultInterceptNeck::execute( PlayerAgent * agent )
 {
@@ -200,14 +181,14 @@ Neck_DefaultInterceptNeck::doTurnToReceiver( PlayerAgent * agent )
 /*!
 
 */
-NeckAction *
-Neck_DefaultInterceptNeck::clone() const
+std::unique_ptr< NeckAction >
+Neck_DefaultInterceptNeck::copy() const
 {
-    return new Neck_DefaultInterceptNeck( M_chain_graph,
-                                          ( M_default_view_act
-                                            ? M_default_view_act->clone()
-                                            : static_cast< ViewAction * >( 0 ) ),
-                                          ( M_default_neck_act
-                                            ? M_default_neck_act->clone()
-                                            : static_cast< NeckAction * >( 0 ) ) );
+    return std::make_unique< Neck_DefaultInterceptNeck >( M_chain_graph,
+                                                          ( M_default_view_act
+                                                            ? M_default_view_act->copy()
+                                                            : nullptr ),
+                                                          ( M_default_neck_act
+                                                            ? M_default_neck_act->copy()
+                                                            : nullptr ) );
 }

@@ -85,7 +85,7 @@ Bhv_BasicMove::execute( PlayerAgent * agent )
         dlog.addText( Logger::TEAM,
                       __FILE__": intercept" );
         Body_Intercept().execute( agent );
-        agent->setNeckAction( new Neck_OffensiveInterceptNeck() );
+        agent->setNeckAction( std::make_unique< Neck_OffensiveInterceptNeck >() );
 
         return true;
     }
@@ -114,11 +114,11 @@ Bhv_BasicMove::execute( PlayerAgent * agent )
     if ( wm.kickableOpponent()
          && wm.ball().distFromSelf() < 18.0 )
     {
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
     else
     {
-        agent->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
     }
 
     return true;

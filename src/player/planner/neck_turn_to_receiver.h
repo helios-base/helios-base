@@ -40,11 +40,11 @@ public:
 
     Neck_TurnToReceiver( const ActionChainGraph & chain_graph );
 
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
-    rcsc::NeckAction * clone() const
+    std::unique_ptr< rcsc::NeckAction > copy() const override
       {
-          return new Neck_TurnToReceiver( M_chain_graph );
+          return std::make_unique< Neck_TurnToReceiver >( M_chain_graph );
       }
 
 private:

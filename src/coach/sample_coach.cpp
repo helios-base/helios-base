@@ -88,36 +88,36 @@ SampleCoach::SampleCoach()
 
     M_worldmodel.setAudioMemory( audio_memory );
 
-    addSayMessageParser( new BallMessageParser( audio_memory ) );
-    addSayMessageParser( new PassMessageParser( audio_memory ) );
-    addSayMessageParser( new InterceptMessageParser( audio_memory ) );
-    addSayMessageParser( new GoalieMessageParser( audio_memory ) );
-    addSayMessageParser( new GoalieAndPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new OffsideLineMessageParser( audio_memory ) );
-    addSayMessageParser( new DefenseLineMessageParser( audio_memory ) );
-    addSayMessageParser( new WaitRequestMessageParser( audio_memory ) );
-    addSayMessageParser( new PassRequestMessageParser( audio_memory ) );
-    addSayMessageParser( new DribbleMessageParser( audio_memory ) );
-    addSayMessageParser( new BallGoalieMessageParser( audio_memory ) );
-    addSayMessageParser( new OnePlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new TwoPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new ThreePlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new SelfMessageParser( audio_memory ) );
-    addSayMessageParser( new TeammateMessageParser( audio_memory ) );
-    addSayMessageParser( new OpponentMessageParser( audio_memory ) );
-    addSayMessageParser( new BallPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new StaminaMessageParser( audio_memory ) );
-    addSayMessageParser( new RecoveryMessageParser( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< PassMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< InterceptMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< GoalieMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< GoalieAndPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OffsideLineMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< DefenseLineMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< WaitRequestMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< PassRequestMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< DribbleMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallGoalieMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OnePlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< TwoPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< ThreePlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< SelfMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< TeammateMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OpponentMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< StaminaMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< RecoveryMessageParser >( audio_memory ) );
 
-    // addSayMessageParser( new FreeMessageParser< 9 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 8 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 7 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 6 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 5 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 4 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 3 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 2 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 1 >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 9 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 8 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 7 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 6 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 5 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 4 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 3 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 2 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 1 > >( audio_memory ) );
 
     //
     //

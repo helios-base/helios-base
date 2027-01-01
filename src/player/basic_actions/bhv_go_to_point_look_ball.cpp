@@ -66,7 +66,7 @@ Bhv_GoToPointLookBall::execute( PlayerAgent * agent )
         else
         {
             agent->doTurn( 0.0 );
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
             return true;
         }
     }
@@ -89,7 +89,7 @@ Bhv_GoToPointLookBall::execute( PlayerAgent * agent )
                              M_dist_thr,
                              M_dash_power ).execute( agent ) )
         {
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
             return true;
         }
 
@@ -120,7 +120,7 @@ Bhv_GoToPointLookBall::execute( PlayerAgent * agent )
         {
             // reverse target based on my pos
             Body_TurnToAngle( target_reverse_angle ).execute( agent );
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         }
         // dash
         else
@@ -131,7 +131,7 @@ Bhv_GoToPointLookBall::execute( PlayerAgent * agent )
                                                 ? -M_dash_power
                                                 : -M_dash_power * M_back_power_rate );
             agent->doDash( dash_power );
-            agent->setNeckAction( new Neck_TurnToBall() );
+            agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
         }
     }
 

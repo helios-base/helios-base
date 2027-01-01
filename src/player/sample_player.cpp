@@ -104,41 +104,41 @@ SamplePlayer::SamplePlayer()
     //
     // set communication message parser
     //
-    addSayMessageParser( new BallMessageParser( audio_memory ) );
-    addSayMessageParser( new PassMessageParser( audio_memory ) );
-    addSayMessageParser( new InterceptMessageParser( audio_memory ) );
-    addSayMessageParser( new GoalieMessageParser( audio_memory ) );
-    addSayMessageParser( new GoalieAndPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new OffsideLineMessageParser( audio_memory ) );
-    addSayMessageParser( new DefenseLineMessageParser( audio_memory ) );
-    addSayMessageParser( new WaitRequestMessageParser( audio_memory ) );
-    addSayMessageParser( new PassRequestMessageParser( audio_memory ) );
-    addSayMessageParser( new DribbleMessageParser( audio_memory ) );
-    addSayMessageParser( new BallGoalieMessageParser( audio_memory ) );
-    addSayMessageParser( new OnePlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new TwoPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new ThreePlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new SelfMessageParser( audio_memory ) );
-    addSayMessageParser( new TeammateMessageParser( audio_memory ) );
-    addSayMessageParser( new OpponentMessageParser( audio_memory ) );
-    addSayMessageParser( new BallPlayerMessageParser( audio_memory ) );
-    addSayMessageParser( new StaminaMessageParser( audio_memory ) );
-    addSayMessageParser( new RecoveryMessageParser( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< PassMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< InterceptMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< GoalieMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< GoalieAndPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OffsideLineMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< DefenseLineMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< WaitRequestMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< PassRequestMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< DribbleMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallGoalieMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OnePlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< TwoPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< ThreePlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< SelfMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< TeammateMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< OpponentMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< BallPlayerMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< StaminaMessageParser >( audio_memory ) );
+    addSayMessageParser( std::make_unique< RecoveryMessageParser >( audio_memory ) );
 
-    // addSayMessageParser( new FreeMessageParser< 9 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 8 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 7 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 6 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 5 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 4 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 3 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 2 >( audio_memory ) );
-    // addSayMessageParser( new FreeMessageParser< 1 >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 9 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 8 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 7 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 6 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 5 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 4 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 3 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 2 > >( audio_memory ) );
+    // addSayMessageParser( std::make_unique< FreeMessageParser< 1 > >( audio_memory ) );
 
     //
     // set freeform message parser
     //
-    addFreeformMessageParser( new OpponentPlayerTypeMessageParser( M_worldmodel ) );
+    addFreeformMessageParser( std::make_unique< OpponentPlayerTypeMessageParser >( M_worldmodel ) );
 
     //
     // set communication planner
@@ -546,8 +546,8 @@ SamplePlayer::doPreprocess()
                       __FILE__": tackle wait. expires= %d",
                       wm.self().tackleExpires() );
         // face neck to ball
-        this->setViewAction( new View_Tactical() );
-        this->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+        this->setViewAction( std::make_unique< View_Tactical >() );
+        this->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
         return true;
     }
 
@@ -561,7 +561,7 @@ SamplePlayer::doPreprocess()
                       __FILE__": before_kick_off" );
         Vector2D move_point =  Strategy::i().getPosition( wm.self().unum() );
         Bhv_CustomBeforeKickOff( move_point ).execute( this );
-        this->setViewAction( new View_Tactical() );
+        this->setViewAction( std::make_unique< View_Tactical >() );
         return true;
     }
 
@@ -588,7 +588,7 @@ SamplePlayer::doPreprocess()
     {
         dlog.addText( Logger::TEAM,
                       __FILE__": search ball" );
-        this->setViewAction( new View_Tactical() );
+        this->setViewAction( std::make_unique< View_Tactical >() );
         Bhv_NeckBodyToBall().execute( this );
         return true;
     }
@@ -597,7 +597,7 @@ SamplePlayer::doPreprocess()
     // set default change view
     //
 
-    this->setViewAction( new View_Tactical() );
+    this->setViewAction( std::make_unique< View_Tactical >() );
 
     //
     // check shoot chance
@@ -654,7 +654,7 @@ SamplePlayer::doShoot()
                       __FILE__": shooted" );
 
         // reset intention
-        this->setIntention( static_cast< SoccerIntention * >( 0 ) );
+        this->setIntention( std::unique_ptr< SoccerIntention >() );
         return true;
     }
 
@@ -690,7 +690,7 @@ SamplePlayer::doForceKick()
         Body_KickOneStep( goal_pos,
                           ServerParam::i().ballSpeedMax()
                           ).execute( this );
-        this->setNeckAction( new Neck_ScanField() );
+        this->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -735,7 +735,7 @@ SamplePlayer::doHeardPassReceive()
                       self_min );
         this->debugClient().addMessage( "Comm:Receive:Intercept" );
         Body_Intercept().execute( this );
-        this->setNeckAction( new Neck_TurnToBall() );
+        this->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
     else
     {
@@ -748,14 +748,14 @@ SamplePlayer::doHeardPassReceive()
                     0.5,
                         ServerParam::i().maxDashPower()
                         ).execute( this );
-        this->setNeckAction( new Neck_TurnToBall() );
+        this->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
 
-    this->setIntention( new IntentionReceive( heard_pos,
-                                              ServerParam::i().maxDashPower(),
-                                              0.9,
-                                              5,
-                                              wm.time() ) );
+    this->setIntention( std::make_unique< IntentionReceive >( heard_pos,
+                                                              ServerParam::i().maxDashPower(),
+                                                              0.9,
+                                                              5,
+                                                              wm.time() ) );
 
     return true;
 }
