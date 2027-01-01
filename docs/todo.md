@@ -19,6 +19,7 @@ This file records the work that a plan in `docs/plan/` left out of its scope or 
 - [ ] (2026-12-21) Decide what to do with `src/player/basic_actions/intercept_evaluator_factory.cpp` and `src/player/planner/positioning.cpp`, which are built by neither CMake nor Autotools: add them to the builds, remove them, or move them to `obsolete/`.
   Their header files are not listed in `noinst_HEADERS` of `src/player/Makefile.am` either. (§2.4, §8)
 - [ ] (2026-12-21) Fix `src/train.sh.in`, which refers to `helios_trainer` and `formations-train`, neither of which exists. (§2.4, §8)
+  - (2027-01-01) `--transport`, `--port`, and `--trainer-port` were added to it (https://github.com/helios-base/helios-base/issues/58), but only the arguments passed to fake programs were checked. Check the connection to rcssserver by TCP when it is fixed.
 - [ ] (2026-12-21) Run the game test (`test/run_game.sh`) in the CI. It needs a build of rcssserver. (S15, §8)
 - [ ] (2026-12-21) Update the outdated descriptions in `README.md` (rcssserver-16, the name agent2d, and the misspelled `LISENCE` in the link of the license badge). (§8)
   - (2026-12-26) The name agent2d was removed when the Quick Start was rewritten for CMake. The other two remain. (§4.2.2)

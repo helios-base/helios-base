@@ -77,17 +77,20 @@ AC_CHECK_HEADER([rcsc/types.h],
 # librcsc older than 20261225.01 does not define RCSC_VERSION_NUMBER, which is
 # taken as 0 in #if.
 # 20261229.01 adds rcsc::check_library_version(), which the main() files use.
+# 20270101.01 adds the option --transport of the agents, which the scripts
+# (src/*.sh.in) pass. An older librcsc ignores it and connects by UDP
+# (https://github.com/helios-base/helios-base/issues/58).
 # NOTE: Update the required version in CMakeLists.txt at the same time.
 # (docs/plan/2026-12-21-00_cxx20-cmake.md D11)
-AC_MSG_CHECKING([for librcsc 20261229.01 or later])
+AC_MSG_CHECKING([for librcsc 20270101.01 or later])
 AC_COMPILE_IFELSE(
   [AC_LANG_SOURCE([[#include <rcsc/version.h>
-#if RCSC_VERSION_NUMBER < 2026122901
+#if RCSC_VERSION_NUMBER < 2027010101
 #error "librcsc is too old"
 #endif]])],
   [AC_MSG_RESULT([yes])],
   [AC_MSG_RESULT([no])
-   AC_MSG_ERROR([*** librcsc 20261229.01 or later is required! Update librcsc, or give the directory of a newer one by --with-librcsc=PREFIX. ***])])
+   AC_MSG_ERROR([*** librcsc 20270101.01 or later is required! Update librcsc, or give the directory of a newer one by --with-librcsc=PREFIX. ***])])
 
 # --------------------------------------------------------------
 # Add original options

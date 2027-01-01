@@ -23,6 +23,7 @@ EXTRA_DIST = \
 	test/check_library_version.sh \
 	test/check_package.sh \
 	test/check_run_dir.sh \
+	test/check_script_options.sh \
 	test/check_source_lists.sh \
 	test/fake_librcsc_version.cpp \
 	test/run_game.sh \

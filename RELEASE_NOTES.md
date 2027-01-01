@@ -71,3 +71,15 @@ Each item has the date when the change was made.
   and then the programs could work wrongly without an error.
   See [docs/build.md](docs/build.md#the-version-of-librcsc).
   The tests `library_version_*` (CTest and the CI) check it.
+- (2027-01-01) Added the option `--transport udp|tcp` to `start.sh`, `keepaway.sh`, and `train.sh`.
+  It is passed to the players, the coach, and the trainer, which connect to rcssserver by TCP with `--transport tcp`
+  (rcssserver 20, not released yet, whose TCP ports are disabled by default). The default is UDP, as before.
+  See [docs/build.md](docs/build.md#connecting-to-rcssserver-by-tcp).
+  - Added `--trainer-port PORT` to `keepaway.sh` and `train.sh`, and `-p, --port PORT` to `train.sh`.
+    Without them, the agents use the same ports as before.
+- (2027-01-01) Fixed the options of `keepaway.sh` that were accepted but had no effect.
+  - `--debug_DEBUG_CATEGORY` (e.g. `--debug_kick`) is now passed to the players, as in `start.sh`.
+  - Removed `-f, --formation DIR`. The script uses two formation directories (`formations-keeper` and `formations-taker`).
+    The script now stops with the usage if it is given.
+- (2027-01-01) librcsc 20270101.01 or later is now required, because an older librcsc ignores `--transport` and connects by UDP without a message.
+  CMake and `configure` stop with a message if librcsc is older.

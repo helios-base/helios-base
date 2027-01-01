@@ -18,7 +18,7 @@ For a quick start, see [README.md](../README.md).
 | Software | Version | Note |
 |---|---|---|
 | C++ compiler | C++20 | Both CMake and Autotools compile helios-base with `-std=c++20` (without the GNU extensions). The CI uses GCC 13 and 15 |
-| librcsc | 20261229.01 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
+| librcsc | 20270101.01 or later | https://github.com/helios-base/librcsc (the `develop` branch) |
 | CMake | 3.16 or later | for the CMake build (recommended) |
 | Autoconf / Automake | | for the Autotools build |
 | rcssserver | | to run games |
@@ -134,11 +134,11 @@ The configuration shows which one is used, for example:
 
 ### The version of librcsc
 
-helios-base requires librcsc 20261229.01 or later. Both CMake and `configure` check it,
+helios-base requires librcsc 20270101.01 or later. Both CMake and `configure` check it,
 and stop with a message if librcsc is older:
 
 ```
-librcsc 20261229.01 or later is required, but librcsc 20261227.01 was
+librcsc 20270101.01 or later is required, but librcsc 20261229.01 was
 found:
 ```
 
@@ -149,7 +149,7 @@ The programs (`sample_player`, `sample_coach`, and `sample_trainer`) also check,
 that librcsc loaded at run time is the same version as the one used to build them, and stop with a message if not:
 
 ```
-librcsc 20261227.01 is loaded, but this program is compiled with librcsc 20261229.01.
+librcsc 20261229.01 is loaded, but this program is compiled with librcsc 20270101.01.
 Rebuild this program if librcsc has been updated, or remove the directory of another librcsc from LD_LIBRARY_PATH.
 ```
 
@@ -192,6 +192,34 @@ Because the formations and the configuration files are symbolic links:
 - The changes in `src/` (e.g. `src/player.conf`) are used from the next run, without configuring or building again.
 - If you edit a file through `build/bin` (e.g. `build/bin/formations-dt/normal-formation.conf`), the file in `src/` is changed.
 - The links have the absolute paths. If you move the source tree, remove the build directory and build again.
+
+### Connecting to rcssserver by TCP
+
+The agents connect to rcssserver by UDP by default.
+Give `--transport tcp` to `start.sh` to connect the players and the coach by TCP.
+This needs rcssserver 20 (not released yet), whose TCP ports are disabled by default.
+For example, enable them with other numbers than the UDP ports, and give the numbers to the script:
+
+```
+rcssserver server::tcp_port=7000 server::tcp_coach_port=7001 server::tcp_olcoach_port=7002
+./start.sh --transport tcp -p 7000 -P 7002
+```
+
+| Agent | Parameter of rcssserver | Option of the scripts |
+|---|---|---|
+| Players | `server::tcp_port` | `-p`, `--port` |
+| Online coach | `server::tcp_olcoach_port` | `-P`, `--coach-port` of `start.sh` (default: the port of the players + 2) |
+| Trainer | `server::tcp_coach_port` | `--trainer-port` of `keepaway.sh` and `train.sh` (default: 6001) |
+
+- If the parameters are -1, rcssserver uses the same numbers as the UDP ports, so only `--transport tcp` is needed.
+- `keepaway.sh` and `train.sh` also have `--transport`, for the players and the trainer.
+  The trainer needs `server::coach=true` of rcssserver.
+- The default port of the debug server is the port of the players + 32.
+  If you use the debug server with another port of the players, give its port by `--debug-server-port` (usually 6032).
+- `start` in the archives for the evaluation and tournaments does not have these options.
+  Write `transport : tcp` in `player.conf` and `coach.conf` instead, and change the ports in `start` if needed.
+
+See [docs/network.md of librcsc](https://github.com/helios-base/librcsc/blob/develop/docs/network.md) for the details of the connection.
 
 ### Moving from the previous build directory
 
@@ -288,6 +316,7 @@ It runs the following tests by CTest. The CI (GitHub Actions) also runs them.
 | `smoke_help_player`, `smoke_help_coach`, `smoke_help_trainer` | the programs start and print the usage (`test/smoke_help.sh`) |
 | `library_version_player`, `library_version_coach`, `library_version_trainer` | the programs stop with a message if librcsc loaded at run time is another version (`test/check_library_version.sh`). A small library loaded by `LD_PRELOAD` (`test/fake_librcsc_version.cpp`) makes librcsc look like another version |
 | `run_directory` | `build/bin` has the links to `src/` and all the files that `start.sh` uses (`test/check_run_dir.sh`) |
+| `script_options` | `start.sh`, `keepaway.sh`, and `train.sh` pass `--transport`, the ports, and the categories of the debug log to the agents (`test/check_script_options.sh`). Fake programs are started instead of the agents |
 | `package` | `make-package.sh` makes a package with the files needed, and the executables in it start after it is moved (`test/check_package.sh`) |
 | `source_lists` | `CMakeLists.txt` and `Makefile.am` have the same source files (`test/check_source_lists.sh`) |
 | `cxx_standard` | all the programs are compiled with `-std=c++20` (`test/check_cxx_standard.sh`) |
