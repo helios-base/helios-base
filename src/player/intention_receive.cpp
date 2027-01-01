@@ -156,12 +156,11 @@ IntentionReceive::execute( PlayerAgent * agent )
 
         if ( opp_min >= self_min + 3 )
         {
-            agent->setNeckAction( new Neck_OffensiveInterceptNeck() );
+            agent->setNeckAction( std::make_unique< Neck_OffensiveInterceptNeck >() );
         }
         else
         {
-            agent->setNeckAction( new Neck_DefaultInterceptNeck
-                                  ( new Neck_TurnToBallOrScan( 0 ) ) );
+            agent->setNeckAction( std::make_unique< Neck_DefaultInterceptNeck >( std::make_unique< Neck_TurnToBallOrScan >( 0 ) ) );
         }
 
         return true;
@@ -173,7 +172,7 @@ IntentionReceive::execute( PlayerAgent * agent )
                       __FILE__": execute. intercept cycle=%d",
                       self_min );
         agent->debugClient().addMessage( "IntentionRecv%d:Intercept", M_step );
-        agent->setNeckAction( new Neck_OffensiveInterceptNeck() );
+        agent->setNeckAction( std::make_unique< Neck_OffensiveInterceptNeck >() );
         return true;
     }
 
@@ -189,7 +188,7 @@ IntentionReceive::execute( PlayerAgent * agent )
                     M_buffer,
                     M_dash_power
                     ).execute( agent );
-    agent->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
 
     return true;
 }

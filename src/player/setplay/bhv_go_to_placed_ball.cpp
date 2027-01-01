@@ -113,7 +113,7 @@ Bhv_GoToPlacedBall::execute( PlayerAgent * agent )
         }
     }
 
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 
     return true;
 }

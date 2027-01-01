@@ -518,7 +518,7 @@ Bhv_BodyNeckToPoint::execute( PlayerAgent * agent )
     if ( target_rel_angle.abs() < max_turn )
     {
         Body_TurnToPoint( M_point ).execute( agent );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return true;
     }
     // cannot face only turn
@@ -543,7 +543,7 @@ Bhv_BodyNeckToPoint::execute( PlayerAgent * agent )
         target_rel_angle = ServerParam::i().maxNeckAngle();
     }
 
-    agent->setNeckAction( new Neck_TurnToRelative( target_rel_angle ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( target_rel_angle ) );
     return true;
 }
 
@@ -608,7 +608,7 @@ Bhv_NeckBodyToPoint::execute( PlayerAgent * agent )
          && target_rel_angle.degree() < ServerParam::i().maxNeckAngle() - angle_buf )
     {
         agent->doTurn( 0.0 );
-        agent->setNeckAction( new Neck_TurnToRelative( target_rel_angle ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( target_rel_angle ) );
         return true;
     }
 
@@ -623,7 +623,7 @@ Bhv_NeckBodyToPoint::execute( PlayerAgent * agent )
         dlog.addText( Logger::ACTION,
                       __FILE__": Bhv_NeckBodyToPoint: can face only turn" );
         agent->doTurn( target_rel_angle );
-        agent->setNeckAction( new Neck_TurnToRelative( 0.0 ) );
+        agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( 0.0 ) );
         return true;
     }
 
@@ -643,7 +643,7 @@ Bhv_NeckBodyToPoint::execute( PlayerAgent * agent )
     dlog.addText( Logger::ACTION,
                   __FILE__": Bhv_NeckBodyToPoin: turn & turn_neck" );
     // moment is justified automatically.
-    agent->setNeckAction( new Neck_TurnToRelative( target_rel_angle ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToRelative >( target_rel_angle ) );
     return true;
 }
 

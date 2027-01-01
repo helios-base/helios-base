@@ -100,7 +100,7 @@ Bhv_GoalieFreeKick::execute( PlayerAgent * agent )
         s_second_move = false;
         s_second_wait_count = 0;
         agent->doMove( move_target.x, move_target.y );
-        agent->setNeckAction( new Neck_ScanField );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -126,7 +126,7 @@ Bhv_GoalieFreeKick::execute( PlayerAgent * agent )
     {
         Vector2D kick_point = getKickPoint( agent );
         agent->doMove( kick_point.x, kick_point.y );
-        agent->setNeckAction( new Neck_ScanField );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         s_second_move = true;
         s_second_wait_count = 0;
         return true;
@@ -223,13 +223,13 @@ Bhv_GoalieFreeKick::doKick( PlayerAgent * agent )
                           __FILE__": register goalie kick intention. to (%.1f, %.1f)",
                           target_point.x,
                           target_point.y );
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
             return;
         }
     }
 
     Body_ClearBall().execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }
 
 /*-------------------------------------------------------------------*/
@@ -252,5 +252,5 @@ Bhv_GoalieFreeKick::doWait( PlayerAgent * agent )
     }
 
     Body_TurnToPoint( face_target ).execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }

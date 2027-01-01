@@ -57,15 +57,15 @@ public:
       \param agent pointer to the agent itself
       \return true with action, false if not performed
      */
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
     /*!
       \brief create copy of this object
       \return copy of this object
     */
-    rcsc::NeckAction * clone() const
+    std::unique_ptr< rcsc::NeckAction > copy() const override
       {
-          return new Neck_OffensiveInterceptNeck();
+          return std::make_unique< Neck_OffensiveInterceptNeck >();
       }
 
 private:

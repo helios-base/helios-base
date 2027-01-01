@@ -52,15 +52,15 @@ public:
       \param agent pointer to the agent itself
       \return true if action is performed
     */
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
     /*!
       \brief create cloned object
       \return pointer to the cloned object
      */
-    ArmAction * clone() const
+    std::unique_ptr< ArmAction > copy() const override
       {
-          return new Arm_Off();
+          return std::make_unique< Arm_Off >();
       }
 };
 

@@ -37,11 +37,11 @@ private:
 
 public:
 
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
-    NeckAction * clone() const
+    std::unique_ptr< NeckAction > copy() const override
       {
-          return new Neck_GoalieTurnNeck;
+          return std::make_unique< Neck_GoalieTurnNeck >();
       }
 };
 

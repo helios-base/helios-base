@@ -12,7 +12,7 @@ All programs can work with rcssserver-16.
 The latest helios-base requires:
  - A C++20 compiler (the CI uses GCC 13 and 15)
  - CMake 3.16 or later
- - librcsc 20270101.01 or later (the `develop` branch) https://github.com/helios-base/librcsc
+ - librcsc 20270101.03 or later (the `develop` branch) https://github.com/helios-base/librcsc
 
 In the case of Ubuntu 24.04 or later, execute the following commands for installing a basic development environment:
 ```

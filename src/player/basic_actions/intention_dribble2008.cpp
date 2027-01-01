@@ -168,11 +168,11 @@ IntentionDribble2008::execute( PlayerAgent * agent )
         const AbstractPlayerObject * opp_goalie = wm.getTheirGoalie();
         if ( opp_goalie )
         {
-            agent->setNeckAction( new Neck_TurnToPoint( opp_goalie->pos() ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToPoint >( opp_goalie->pos() ) );
         }
         else
         {
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         }
     }
     else
@@ -180,11 +180,11 @@ IntentionDribble2008::execute( PlayerAgent * agent )
         if ( wm.self().pos().x > 36.0
              && wm.self().pos().absY() < 20.0 )
         {
-            agent->setNeckAction( new Neck_TurnToGoalieOrScan( 2 ) );
+            agent->setNeckAction( std::make_unique< Neck_TurnToGoalieOrScan >( 2 ) );
         }
         else
         {
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         }
     }
 
@@ -192,11 +192,11 @@ IntentionDribble2008::execute( PlayerAgent * agent )
     if ( wm.gameMode().type() != GameMode::PlayOn
          || M_turn_step + M_dash_step <= 1 )
     {
-        agent->setViewAction( new View_Synch() );
+        agent->setViewAction( std::make_unique< View_Synch >() );
     }
     else
     {
-        agent->setViewAction( new View_Normal() );
+        agent->setViewAction( std::make_unique< View_Normal >() );
     }
 #endif
 
@@ -214,8 +214,8 @@ IntentionDribble2008::execute( PlayerAgent * agent )
         dlog.addText( Logger::ACTION,
                       __FILE__":  set dribble communication." );
         agent->debugClient().addMessage( "Say_D" );
-        agent->addSayMessage( new DribbleMessage( M_target_point,
-                                                  M_turn_step + M_dash_step ) );
+        agent->addSayMessage( std::make_unique< DribbleMessage >( M_target_point,
+                                                                  M_turn_step + M_dash_step ) );
     }
 #endif
     return true;

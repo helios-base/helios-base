@@ -172,7 +172,7 @@ Bhv_SetPlayKickOff::doKick( PlayerAgent * agent )
                     ball_speed,
                     ball_speed * 0.96,
                     1 ).execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }
 
 /*-------------------------------------------------------------------*/
@@ -202,7 +202,7 @@ Bhv_SetPlayKickOff::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) delaying" );
 
         Body_TurnToAngle( 180.0 ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -213,7 +213,7 @@ Bhv_SetPlayKickOff::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) turn" );
 
         Body_TurnToAngle( 180.0 ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -224,7 +224,7 @@ Bhv_SetPlayKickOff::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) no teammate" );
 
         Body_TurnToAngle( 180.0 ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -235,7 +235,7 @@ Bhv_SetPlayKickOff::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) wait..." );
 
         Body_TurnToAngle( 180.0 ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -248,7 +248,7 @@ Bhv_SetPlayKickOff::doKickWait( PlayerAgent * agent )
 
         //Body_TurnToBall().execute( agent );
         Body_TurnToAngle( 180.0 ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -278,7 +278,7 @@ Bhv_SetPlayKickOff::doMove( PlayerAgent * agent )
     {
         Body_TurnToBall().execute( agent );
     }
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 
     agent->debugClient().setTarget( target_point );
 }

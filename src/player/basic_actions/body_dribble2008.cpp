@@ -116,7 +116,7 @@ Body_Dribble2008::say( PlayerAgent * agent,
         dlog.addText( Logger::ACTION,
                       __FILE__":  set dribble target communication." );
         agent->debugClient().addMessage( "Say_D" );
-        agent->addSayMessage( new DribbleMessage( target_point, queue_count ) );
+        agent->addSayMessage( std::make_unique< DribbleMessage >( target_point, queue_count ) );
     }
 }
 
@@ -637,19 +637,19 @@ Body_Dribble2008::doKickTurnsDash( PlayerAgent * agent,
     //////////////////////////////////////////////////////////
     // register intention
     agent->setIntention
-        ( new IntentionDribble2008( target_point,
-                                    M_dist_thr,
-                                    n_turn,
-                                    1, // one dash
-                                    std::fabs( dash_power ),
-                                    ( dash_power < 0.0 ), // back_dash
-                                    wm.time() ) );
+        ( std::make_unique< IntentionDribble2008 >( target_point,
+                                                    M_dist_thr,
+                                                    n_turn,
+                                                    1, // one dash
+                                                    std::fabs( dash_power ),
+                                                    ( dash_power < 0.0 ), // back_dash
+                                                    wm.time() ) );
     say( agent, target_point, n_turn + 1 );
 #ifdef USE_CHANGE_VIEW
     if ( wm.gameMode().type() == GameMode::PlayOn
          && n_turn + 1 >= 3 )
     {
-        agent->setViewAction( new View_Normal() );
+        agent->setViewAction( std::make_unique< View_Normal >() );
     }
 #endif
 
@@ -857,18 +857,18 @@ Body_Dribble2008::doKickTurnsDashes( PlayerAgent * agent,
         agent->doKick( kick_power, kick_accel.th() - wm.self().body() );
 
         agent->setIntention
-            ( new IntentionDribble2008( target_point,
-                                        M_dist_thr,
-                                        n_turn,
-                                        n_dash,
-                                        std::fabs( dash_power ),
-                                        ( dash_power < 0.0 ), // back_dash
-                                        wm.time() ) );
+            ( std::make_unique< IntentionDribble2008 >( target_point,
+                                                        M_dist_thr,
+                                                        n_turn,
+                                                        n_dash,
+                                                        std::fabs( dash_power ),
+                                                        ( dash_power < 0.0 ), // back_dash
+                                                        wm.time() ) );
         say( agent, target_point, n_dash + n_turn );
 #ifdef USE_CHANGE_VIEW
         if ( n_turn + n_dash >= 3 )
         {
-            agent->setViewAction( new View_Normal() );
+            agent->setViewAction( std::make_unique< View_Normal >() );
         }
 #endif
         return true;
@@ -1068,18 +1068,18 @@ Body_Dribble2008::doKickDashes( PlayerAgent * agent,
     //////////////////////////////////////////////////////////
     // register intention
     agent->setIntention
-        ( new IntentionDribble2008( target_point,
-                                    M_dist_thr,
-                                    0, // zero turn
-                                    dash_count,
-                                    std::fabs( dash_power ),
-                                    ( dash_power < 0.0 ), // back_dash
-                                    wm.time() ) );
+        ( std::make_unique< IntentionDribble2008 >( target_point,
+                                                    M_dist_thr,
+                                                    0, // zero turn
+                                                    dash_count,
+                                                    std::fabs( dash_power ),
+                                                    ( dash_power < 0.0 ), // back_dash
+                                                    wm.time() ) );
     say( agent, target_point, dash_count );
 #ifdef USE_CHANGE_VIEW
     if ( dash_count >= 2 )
     {
-        agent->setViewAction( new View_Normal() );
+        agent->setViewAction( std::make_unique< View_Normal >() );
     }
 #endif
 
@@ -1300,18 +1300,18 @@ Body_Dribble2008::doKickDashesWithBall( PlayerAgent * agent,
     // register intention
     //
     agent->setIntention
-        ( new IntentionDribble2008( target_point,
-                                    M_dist_thr,
-                                    0, // zero turn
-                                    std::min( dribble->dash_count_, dash_count ),
-                                    std::fabs( dash_power ),
-                                    ( dash_power < 0.0 ), // back_dash
-                                    wm.time() ) );
+        ( std::make_unique< IntentionDribble2008 >( target_point,
+                                                    M_dist_thr,
+                                                    0, // zero turn
+                                                    std::min( dribble->dash_count_, dash_count ),
+                                                    std::fabs( dash_power ),
+                                                    ( dash_power < 0.0 ), // back_dash
+                                                    wm.time() ) );
     say( agent, target_point, std::min( dribble->dash_count_, dash_count ) );
 #ifdef USE_CHANGE_VIEW
     if ( std::min( dribble->dash_count_, dash_count ) >= 2 )
     {
-        agent->setViewAction( new View_Normal() );
+        agent->setViewAction( std::make_unique< View_Normal >() );
     }
 #endif
 

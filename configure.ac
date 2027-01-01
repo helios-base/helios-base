@@ -80,17 +80,21 @@ AC_CHECK_HEADER([rcsc/types.h],
 # 20270101.01 adds the option --transport of the agents, which the scripts
 # (src/*.sh.in) pass. An older librcsc ignores it and connects by UDP
 # (https://github.com/helios-base/helios-base/issues/58).
+# 20270101.02 adds the functions that take std::unique_ptr (e.g.
+# PlayerAgent::setNeckAction()), and 20270101.03 adds copy() of the actions,
+# which the derived classes override instead of clone()
+# (https://github.com/helios-base/helios-base/issues/60).
 # NOTE: Update the required version in CMakeLists.txt at the same time.
 # (docs/plan/2026-12-21-00_cxx20-cmake.md D11)
-AC_MSG_CHECKING([for librcsc 20270101.01 or later])
+AC_MSG_CHECKING([for librcsc 20270101.03 or later])
 AC_COMPILE_IFELSE(
   [AC_LANG_SOURCE([[#include <rcsc/version.h>
-#if RCSC_VERSION_NUMBER < 2027010101
+#if RCSC_VERSION_NUMBER < 2027010103
 #error "librcsc is too old"
 #endif]])],
   [AC_MSG_RESULT([yes])],
   [AC_MSG_RESULT([no])
-   AC_MSG_ERROR([*** librcsc 20270101.01 or later is required! Update librcsc, or give the directory of a newer one by --with-librcsc=PREFIX. ***])])
+   AC_MSG_ERROR([*** librcsc 20270101.03 or later is required! Update librcsc, or give the directory of a newer one by --with-librcsc=PREFIX. ***])])
 
 # --------------------------------------------------------------
 # Add original options

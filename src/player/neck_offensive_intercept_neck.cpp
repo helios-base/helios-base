@@ -116,7 +116,7 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
     AngleDeg ball_angle = agent->effector().queuedNextAngleFromBody( next_ball_pos );
     double angle_diff = ball_angle.abs() - ServerParam::i().maxNeckAngle();
 
-    ViewAction * view = static_cast< ViewAction * >( 0 );
+    std::unique_ptr< ViewAction > view;
 
     const double trap_ball_speed = wm.ball().vel().r() * std::pow( ServerParam::i().ballDecay(), 5 );
 
@@ -128,7 +128,7 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
             dlog.addText( Logger::TEAM,
                           __FILE__": set wide. trap_ball_speed=%.3f",
                           trap_ball_speed );
-            view = new View_Wide();
+            view = std::make_unique< View_Wide >();
         }
     }
 
@@ -138,7 +138,7 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
         if ( wm.ball().seenPosCount() <= 1
              || trap_ball_speed < wm.self().playerType().kickableArea() )
         {
-            view = new View_Normal();
+            view = std::make_unique< View_Normal >();
             dlog.addText( Logger::TEAM,
                           __FILE__": set normal. trap_ball_speed=%.3f",
                           trap_ball_speed );
@@ -150,7 +150,7 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
          && self_min >= 4
          && angle_diff > ViewWidth::width( ViewWidth::NORMAL ) * 0.5 - 3.0 )
     {
-        view = new View_Wide();
+        view = std::make_unique< View_Wide >();
         dlog.addText( Logger::TEAM,
                       __FILE__": set wide for ball check" );
     }
@@ -160,7 +160,7 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
          && self_min >= 3
          && angle_diff > ViewWidth::width( ViewWidth::NARROW ) * 0.5 - 3.0 )
     {
-        view = new View_Normal();
+        view = std::make_unique< View_Normal >();
         dlog.addText( Logger::TEAM,
                       __FILE__": set normal for ball check" );
     }
@@ -169,19 +169,19 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
     {
         if ( self_min > 15 )
         {
-            view = new View_Normal();
+            view = std::make_unique< View_Normal >();
             dlog.addText( Logger::TEAM,
                           __FILE__": set wide (2)" );
         }
         else if ( self_min > 10 )
         {
-            view = new View_Normal();
+            view = std::make_unique< View_Normal >();
             dlog.addText( Logger::TEAM,
                           __FILE__": set normal (2)" );
         }
         else if ( self_min <= 6 )
         {
-            view = new View_Synch();
+            view = std::make_unique< View_Synch >();
             dlog.addText( Logger::TEAM,
                           __FILE__": set synch" );
         }
@@ -206,8 +206,8 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
         agent->debugClient().addMessage( "OffenseNeck:ForceBall" );
         dlog.addText( Logger::TEAM,
                       __FILE__": look ball" );
-        Neck_DefaultInterceptNeck( view,
-                                   new Neck_TurnToBall() ).execute( agent );
+        Neck_DefaultInterceptNeck( std::move( view ),
+                                   std::make_unique< Neck_TurnToBall >() ).execute( agent );
     }
     else if ( next_ball_pos.x > 34.0
               && next_ball_pos.absY() < 17.0
@@ -230,8 +230,8 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
                       __FILE__": default neck: goalie or scan. count_thr=%d",
                       count_thr );
 
-        Neck_DefaultInterceptNeck( view,
-                                   new Neck_TurnToGoalieOrScan( count_thr ) ).execute( agent );
+        Neck_DefaultInterceptNeck( std::move( view ),
+                                   std::make_unique< Neck_TurnToGoalieOrScan >( count_thr ) ).execute( agent );
 
     }
     //else if ( ball_in_visible )
@@ -240,12 +240,12 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
         agent->debugClient().addMessage( "OffenseNeck:Teammate" );
         dlog.addText( Logger::TEAM,
                       __FILE__": default neck: low conf teammate" );
-        Neck_DefaultInterceptNeck( view,
-                                   new Neck_TurnToLowConfTeammate() ).execute( agent );
+        Neck_DefaultInterceptNeck( std::move( view ),
+                                   std::make_unique< Neck_TurnToLowConfTeammate >() ).execute( agent );
     }
     // TODO:
     // else if ( self_min == 5 && can_look_ball_with_current_view )
-    //    Neck_DefaultInterceptNeck( view, new Neck_TurnToBall() ).execute();
+    //    Neck_DefaultInterceptNeck( std::move( view ), std::make_unique< Neck_TurnToBall >() ).execute();
     //
     else
     {
@@ -262,8 +262,8 @@ Neck_OffensiveInterceptNeck::execute( PlayerAgent * agent )
             count_thr = -1;
         }
 
-        Neck_DefaultInterceptNeck( view,
-                                   new Neck_TurnToBallOrScan( count_thr ) ).execute( agent );
+        Neck_DefaultInterceptNeck( std::move( view ),
+                                   std::make_unique< Neck_TurnToBallOrScan >( count_thr ) ).execute( agent );
     }
 
     return true;

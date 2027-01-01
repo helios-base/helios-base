@@ -35,12 +35,12 @@ private:
 
 public:
 
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
 
-    ViewAction * clone() const
+    std::unique_ptr< ViewAction > copy() const override
       {
-          return new View_Tactical;
+          return std::make_unique< View_Tactical >();
       }
 
 private:

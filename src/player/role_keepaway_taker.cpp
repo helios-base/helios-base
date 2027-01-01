@@ -87,7 +87,7 @@ void
 RoleKeepawayTaker::doKick( PlayerAgent * agent )
 {
     Body_ClearBall().execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }
 
 /*-------------------------------------------------------------------*/
@@ -98,5 +98,5 @@ void
 RoleKeepawayTaker::doMove( PlayerAgent * agent )
 {
     Body_Intercept().execute( agent );
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 }

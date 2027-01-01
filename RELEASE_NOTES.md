@@ -83,3 +83,20 @@ Each item has the date when the change was made.
     The script now stops with the usage if it is given.
 - (2027-01-01) librcsc 20270101.01 or later is now required, because an older librcsc ignores `--transport` and connects by UDP without a message.
   CMake and `configure` stop with a message if librcsc is older.
+- (2027-01-01) The actions, the intentions, the say messages, and the message parsers are now given to librcsc by `std::unique_ptr`,
+  e.g. `agent->setNeckAction( std::make_unique< Neck_ScanField >() )` instead of `agent->setNeckAction( new Neck_ScanField() )`.
+  The behavior of the agents is not changed.
+  - A team derived from helios-base can still use `new`, but the compiler warns of it (`-Wdeprecated-declarations`),
+    and librcsc will remove the functions that take a raw pointer in a later version.
+    See the item of 20270101.02 in the [release notes of librcsc](https://github.com/helios-base/librcsc/blob/develop/RELEASE_NOTES.md) for how to change the code.
+- (2027-01-01) The neck, view, focus, and arm actions now override `copy()`, which returns `std::unique_ptr`, instead of `clone()`, which returns a raw pointer.
+  - `Neck_DefaultInterceptNeck` receives and keeps its view and neck actions by `std::unique_ptr`. A team derived from helios-base must change its calls,
+    e.g. `Neck_DefaultInterceptNeck( std::make_unique< Neck_TurnToBallOrScan >( 0 ) )`. A call with `new` does not compile.
+  - The actions of a derived team that override only `clone()` still work, but librcsc will remove `clone()` in a later version.
+    Change them to override `copy()`, and call `copy()` instead of `clone()`.
+    An action must override one of the two: the compiler does not find an action without both, and a call of its `copy()` never returns.
+    See the item of 20270101.03 in the release notes of librcsc.
+  - Fixed a memory leak of `Neck_OffensiveInterceptNeck`, which did not delete its view action when it turned the neck to the shoot point.
+  - Fixed the copy of `Neck_ScanPlayers`, which did not have the range of the neck angle given to the constructor.
+- (2027-01-01) librcsc 20270101.03 or later is now required, because the functions that take `std::unique_ptr` and `copy()` of the actions were added in 20270101.02 and 20270101.03.
+  CMake and `configure` stop with a message if librcsc is older.

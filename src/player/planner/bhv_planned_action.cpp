@@ -169,7 +169,7 @@ IntentionTurnTo::execute( PlayerAgent * agent )
     agent->debugClient().addMessage( "IntentionTurnToForward" );
 
     Body_TurnToPoint( M_target_point ).execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 
     return true;
 }
@@ -219,7 +219,7 @@ Bhv_PlannedAction::execute( PlayerAgent * agent )
     ActionChainGraph::debug_send_chain( agent, M_chain_graph.getAllChain() );
 
     const Vector2D goal_pos = SP.theirTeamGoalPos();
-    agent->setNeckAction( new Neck_TurnToReceiver( M_chain_graph ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToReceiver >( M_chain_graph ) );
 
     switch ( first_action.category() ) {
     case CooperativeAction::Shoot:
@@ -228,7 +228,7 @@ Bhv_PlannedAction::execute( PlayerAgent * agent )
                           __FILE__" (Bhv_PlannedAction) shoot" );
             if ( Body_ForceShoot().execute( agent ) )
             {
-                agent->setNeckAction( new Neck_TurnToGoalieOrScan( 2 ) );
+                agent->setNeckAction( std::make_unique< Neck_TurnToGoalieOrScan >( 2 ) );
                 return true;
             }
 
@@ -289,7 +289,7 @@ Bhv_PlannedAction::execute( PlayerAgent * agent )
                 dlog.addText( Logger::TEAM,
                               __FILE__" (Bhv_PlannedAction) cancel hold. clear ball" );
                 Body_ClearBall().execute( agent );
-                agent->setNeckAction( new Neck_ScanField() );
+                agent->setNeckAction( std::make_unique< Neck_ScanField >() );
                 return true;
             }
 
@@ -298,7 +298,7 @@ Bhv_PlannedAction::execute( PlayerAgent * agent )
                           __FILE__" (Bhv_PlannedAction) hold" );
 
             Body_HoldBall().execute( agent );
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
             return true;
             break;
         }
@@ -321,7 +321,7 @@ Bhv_PlannedAction::execute( PlayerAgent * agent )
                                  1.0,
                                  SP.maxDashPower() ).execute( agent ) )
             {
-                agent->setNeckAction( new Neck_ScanField() );
+                agent->setNeckAction( std::make_unique< Neck_ScanField >() );
                 return true;
             }
 
@@ -418,7 +418,7 @@ Bhv_PlannedAction::doTurnToForward( PlayerAgent * agent )
     if ( self_next.dist2( ball_next ) < kickable2 )
     {
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -455,12 +455,12 @@ Bhv_PlannedAction::doTurnToForward( PlayerAgent * agent )
                       __FILE__": (doTurnToForward) over kick power" );
         Body_HoldBall( true,
                        face_point ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     }
     else
     {
         agent->doKick( kick_power, kick_angle );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     }
 
     agent->debugClient().addMessage( "Chain:Turn:Keep" );
@@ -472,7 +472,7 @@ Bhv_PlannedAction::doTurnToForward( PlayerAgent * agent )
 
     dlog.addText( Logger::TEAM,
                   __FILE__": (doTurnToFoward) register intention" );
-    agent->setIntention( new IntentionTurnTo( face_point ) );
+    agent->setIntention( std::make_unique< IntentionTurnTo >( face_point ) );
 
     return true;
 }

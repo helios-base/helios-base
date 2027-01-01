@@ -51,8 +51,8 @@ class Neck_DefaultInterceptNeck
 private:
     const ActionChainGraph & M_chain_graph;
 
-    rcsc::ViewAction * M_default_view_act;
-    rcsc::NeckAction * M_default_neck_act;
+    std::unique_ptr< rcsc::ViewAction > M_default_view_act;
+    std::unique_ptr< rcsc::NeckAction > M_default_neck_act;
 
 
 public:
@@ -61,45 +61,45 @@ public:
      */
     explicit
     Neck_DefaultInterceptNeck( const ActionChainGraph & chain_graph,
-                               rcsc::ViewAction * view = static_cast< rcsc::ViewAction * >( 0 ),
-                               rcsc::NeckAction * neck = static_cast< rcsc::NeckAction * >( 0 ) )
+                               std::unique_ptr< rcsc::ViewAction > view = nullptr,
+                               std::unique_ptr< rcsc::NeckAction > neck = nullptr )
         : M_chain_graph( chain_graph ),
-          M_default_view_act( view ),
-          M_default_neck_act( neck )
+          M_default_view_act( std::move( view ) ),
+          M_default_neck_act( std::move( neck ) )
       { }
 
     explicit
-    Neck_DefaultInterceptNeck( rcsc::ViewAction * view = static_cast< rcsc::ViewAction * >( 0 ),
-                               rcsc::NeckAction * neck = static_cast< rcsc::NeckAction * >( 0 ) )
+    Neck_DefaultInterceptNeck( std::unique_ptr< rcsc::ViewAction > view = nullptr,
+                               std::unique_ptr< rcsc::NeckAction > neck = nullptr )
         : M_chain_graph( ActionChainHolder::i().graph() ),
-          M_default_view_act( view ),
-          M_default_neck_act( neck )
+          M_default_view_act( std::move( view ) ),
+          M_default_neck_act( std::move( neck ) )
       { }
 
     explicit
-    Neck_DefaultInterceptNeck( rcsc::NeckAction * neck = static_cast< rcsc::NeckAction * >( 0 ) )
+    Neck_DefaultInterceptNeck( std::unique_ptr< rcsc::NeckAction > neck = nullptr )
         : M_chain_graph( ActionChainHolder::i().graph() ),
-          M_default_view_act( static_cast< rcsc::ViewAction * >( 0 ) ),
-          M_default_neck_act( neck )
+          M_default_view_act( nullptr ),
+          M_default_neck_act( std::move( neck ) )
       { }
 
     /*!
       \brief destruct sub actions if exists
      */
-    ~Neck_DefaultInterceptNeck();
+    ~Neck_DefaultInterceptNeck() = default;
 
     /*!
       \brief default neck action to use with intercept action
       \param agent pointer to the agent itself
       \return true with action, false if not performed
      */
-    bool execute( rcsc::PlayerAgent * agent );
+    bool execute( rcsc::PlayerAgent * agent ) override;
 
     /*!
       \brief create copy of this object
       \return copy of this object
     */
-    rcsc::NeckAction * clone() const;
+    std::unique_ptr< rcsc::NeckAction > copy() const override;
 
 private:
 

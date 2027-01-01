@@ -87,7 +87,7 @@ Bhv_PrepareSetPlayKick::execute( PlayerAgent * agent )
             Body_TurnToBall().execute( agent );
         }
 
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         s_rest_wait_cycle--;
 
         dlog.addText( Logger::TEAM,

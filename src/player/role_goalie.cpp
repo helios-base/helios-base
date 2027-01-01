@@ -85,7 +85,7 @@ RoleGoalie::execute( PlayerAgent * agent )
                       agent->world().ball().distFromSelf(),
                       ServerParam::i().catchableArea() );
         agent->doCatch();
-        agent->setNeckAction( new Neck_TurnToBall() );
+        agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
     }
     else if ( agent->world().self().isKickable() )
     {
@@ -107,7 +107,7 @@ void
 RoleGoalie::doKick( PlayerAgent * agent )
 {
     Body_ClearBall().execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 }
 
 /*-------------------------------------------------------------------*/

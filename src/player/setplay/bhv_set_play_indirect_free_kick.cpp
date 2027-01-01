@@ -141,7 +141,7 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
     //
     if ( Bhv_PlannedAction().execute( agent ) )
     {
-        agent->setIntention( new IntentionWaitAfterSetPlayKick() );
+        agent->setIntention( std::make_unique< IntentionWaitAfterSetPlayKick >() );
         return;
     }
     // {
@@ -162,7 +162,7 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
     //                       target_point.x, target_point.y,
     //                       ball_speed );
     //         Body_KickOneStep( target_point, ball_speed ).execute( agent );
-    //         agent->setNeckAction( new Neck_ScanField() );
+    //         agent->setNeckAction( std::make_unique< Neck_ScanField >() );
     //         return;
     //     }
     // }
@@ -173,7 +173,7 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
     if ( wm.getSetPlayCount() <= 3 )
     {
         Body_TurnToPoint( Vector2D( 50.0, 0.0 ) ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return;
     }
 
@@ -193,7 +193,7 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
                           __FILE__": (doKick) real set play count = %d <= drop_time-3, wait...",
                           real_set_play_count );
             Body_TurnToPoint( Vector2D( 50.0, 0.0 ) ).execute( agent );
-            agent->setNeckAction( new Neck_ScanField() );
+            agent->setNeckAction( std::make_unique< Neck_ScanField >() );
             return;
         }
 
@@ -210,7 +210,7 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
                       ball_speed );
 
         Body_KickOneStep( target_point, ball_speed ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return;
     }
 
@@ -270,9 +270,9 @@ Bhv_SetPlayIndirectFreeKick::doKicker( PlayerAgent * agent )
 
 
     Body_KickOneStep( target_point, ball_speed ).execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
-    agent->addSayMessage( new BallMessage( agent->effector().queuedNextBallPos(),
-                                           agent->effector().queuedNextBallVel() ) );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
+    agent->addSayMessage( std::make_unique< BallMessage >( agent->effector().queuedNextBallPos(),
+                                                           agent->effector().queuedNextBallVel() ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -293,7 +293,7 @@ Bhv_SetPlayIndirectFreeKick::doKickWait( PlayerAgent * agent )
                       __FILE__": (doKickWait) stoppage time" );
 
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -306,7 +306,7 @@ Bhv_SetPlayIndirectFreeKick::doKickWait( PlayerAgent * agent )
         agent->debugClient().setTarget( face_point );
 
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -320,7 +320,7 @@ Bhv_SetPlayIndirectFreeKick::doKickWait( PlayerAgent * agent )
         agent->debugClient().setTarget( face_point );
 
         Body_TurnToPoint( face_point ).execute( agent );
-        agent->setNeckAction( new Neck_ScanField() );
+        agent->setNeckAction( std::make_unique< Neck_ScanField >() );
         return true;
     }
 
@@ -402,7 +402,7 @@ Bhv_SetPlayIndirectFreeKick::doKickToShooter( PlayerAgent * agent )
                   ball_speed, ball_reach_step );
 
     Body_KickOneStep( target_point, ball_speed ).execute( agent );
-    agent->setNeckAction( new Neck_ScanField() );
+    agent->setNeckAction( std::make_unique< Neck_ScanField >() );
 
     return true;
 
@@ -549,11 +549,11 @@ Bhv_SetPlayIndirectFreeKick::doOffenseMove( PlayerAgent * agent )
         if ( ! wm.self().staminaModel().capacityIsEmpty() )
         {
             agent->debugClient().addMessage( "Sayw" );
-            agent->addSayMessage( new WaitRequestMessage() );
+            agent->addSayMessage( std::make_unique< WaitRequestMessage >() );
         }
     }
 
-    agent->setNeckAction( new Neck_TurnToBallOrScan( 0 ) );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBallOrScan >( 0 ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -654,5 +654,5 @@ Bhv_SetPlayIndirectFreeKick::doDefenseMove( PlayerAgent * agent )
                       __FILE__":  their kick. turn to ball" );
     }
 
-    agent->setNeckAction( new Neck_TurnToBall() );
+    agent->setNeckAction( std::make_unique< Neck_TurnToBall >() );
 }

@@ -867,17 +867,17 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
     {
         if ( available_len >= BallPlayerMessage::slength() )
         {
-            agent->addSayMessage( new BallPlayerMessage( agent->effector().queuedNextBallPos(),
-                                                         ball_vel,
-                                                         wm.self().unum(),
-                                                         agent->effector().queuedNextSelfPos(),
-                                                         agent->effector().queuedNextSelfBody() ) );
+            agent->addSayMessage( std::make_unique< BallPlayerMessage >( agent->effector().queuedNextBallPos(),
+                                                                         ball_vel,
+                                                                         wm.self().unum(),
+                                                                         agent->effector().queuedNextSelfPos(),
+                                                                         agent->effector().queuedNextSelfBody() ) );
             updatePlayerSendTime( wm, wm.ourSide(), wm.self().unum() );
         }
         else
         {
-            agent->addSayMessage( new BallMessage( agent->effector().queuedNextBallPos(),
-                                                   ball_vel ) );
+            agent->addSayMessage( std::make_unique< BallMessage >( agent->effector().queuedNextBallPos(),
+                                                                   ball_vel ) );
         }
         M_ball_send_time = wm.time();
         dlog.addText( Logger::COMMUNICATION,
@@ -894,10 +894,10 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
              && available_len >= BallGoalieMessage::slength() )
         {
             const AbstractPlayerObject * goalie = wm.getTheirGoalie();
-            agent->addSayMessage( new BallGoalieMessage( agent->effector().queuedNextBallPos(),
-                                                         ball_vel,
-                                                         goalie->pos() + goalie->vel(),
-                                                         goalie->body() ) );
+            agent->addSayMessage( std::make_unique< BallGoalieMessage >( agent->effector().queuedNextBallPos(),
+                                                                         ball_vel,
+                                                                         goalie->pos() + goalie->vel(),
+                                                                         goalie->body() ) );
             M_ball_send_time = wm.time();
             updatePlayerSendTime( wm, goalie->side(), goalie->unum() );
 
@@ -911,19 +911,19 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
             const AbstractPlayerObject * p0 = send_players[0].player_;
             if ( p0->unum() == wm.self().unum() )
             {
-                agent->addSayMessage( new BallPlayerMessage( agent->effector().queuedNextBallPos(),
-                                                             ball_vel,
-                                                             wm.self().unum(),
-                                                             agent->effector().queuedNextSelfPos(),
-                                                             agent->effector().queuedNextSelfBody() ) );
+                agent->addSayMessage( std::make_unique< BallPlayerMessage >( agent->effector().queuedNextBallPos(),
+                                                                             ball_vel,
+                                                                             wm.self().unum(),
+                                                                             agent->effector().queuedNextSelfPos(),
+                                                                             agent->effector().queuedNextSelfBody() ) );
             }
             else
             {
-                agent->addSayMessage( new BallPlayerMessage( agent->effector().queuedNextBallPos(),
-                                                             ball_vel,
-                                                             send_players[0].number_,
-                                                             p0->pos() + p0->vel(),
-                                                             p0->body() ) );
+                agent->addSayMessage( std::make_unique< BallPlayerMessage >( agent->effector().queuedNextBallPos(),
+                                                                             ball_vel,
+                                                                             send_players[0].number_,
+                                                                             p0->pos() + p0->vel(),
+                                                                             p0->body() ) );
 
             }
             M_ball_send_time = wm.time();
@@ -973,13 +973,13 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
                     Vector2D goalie_pos = goalie->pos() + goalie->vel();
                     goalie_pos.x = bound( 53.0 - 16.0, goalie_pos.x, 52.9 );
                     goalie_pos.y = bound( -19.9, goalie_pos.y, +19.9 );
-                    agent->addSayMessage( new GoalieAndPlayerMessage( goalie->unum(),
-                                                                      goalie_pos,
-                                                                      goalie->body(),
-                                                                      ( player->side() == wm.ourSide()
-                                                                        ? player->unum()
-                                                                        : player->unum() + 11 ),
-                                                                      player->pos() + player->vel() ) );
+                    agent->addSayMessage( std::make_unique< GoalieAndPlayerMessage >( goalie->unum(),
+                                                                                      goalie_pos,
+                                                                                      goalie->body(),
+                                                                                      ( player->side() == wm.ourSide()
+                                                                                        ? player->unum()
+                                                                                        : player->unum() + 11 ),
+                                                                                      player->pos() + player->vel() ) );
 
                     updatePlayerSendTime( wm, goalie->side(), goalie->unum() );
                     updatePlayerSendTime( wm, player->side(), player->unum() );
@@ -1002,9 +1002,9 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
                 Vector2D goalie_pos = goalie->pos() + goalie->vel();
                 goalie_pos.x = bound( 53.0 - 16.0, goalie_pos.x, 52.9 );
                 goalie_pos.y = bound( -19.9, goalie_pos.y, +19.9 );
-                agent->addSayMessage( new GoalieMessage( goalie->unum(),
-                                                         goalie_pos,
-                                                         goalie->body() ) );
+                agent->addSayMessage( std::make_unique< GoalieMessage >( goalie->unum(),
+                                                                         goalie_pos,
+                                                                         goalie->body() ) );
                 M_ball_send_time = wm.time();
                 M_opponent_send_time[goalie->unum()] = wm.time();
 
@@ -1025,12 +1025,12 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
         const AbstractPlayerObject * p0 = send_players[0].player_;
         const AbstractPlayerObject * p1 = send_players[1].player_;
         const AbstractPlayerObject * p2 = send_players[2].player_;
-        agent->addSayMessage( new ThreePlayerMessage( send_players[0].number_,
-                                                      p0->pos() + p0->vel(),
-                                                      send_players[1].number_,
-                                                      p1->pos() + p1->vel(),
-                                                      send_players[2].number_,
-                                                      p2->pos() + p2->vel() ) );
+        agent->addSayMessage( std::make_unique< ThreePlayerMessage >( send_players[0].number_,
+                                                                      p0->pos() + p0->vel(),
+                                                                      send_players[1].number_,
+                                                                      p1->pos() + p1->vel(),
+                                                                      send_players[2].number_,
+                                                                      p2->pos() + p2->vel() ) );
 
         updatePlayerSendTime( wm, p0->side(), p0->unum() );
         updatePlayerSendTime( wm, p1->side(), p1->unum() );
@@ -1049,10 +1049,10 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
     {
         const AbstractPlayerObject * p0 = send_players[0].player_;
         const AbstractPlayerObject * p1 = send_players[1].player_;
-        agent->addSayMessage( new TwoPlayerMessage( send_players[0].number_,
-                                                    p0->pos() + p0->vel(),
-                                                    send_players[1].number_,
-                                                    p1->pos() + p1->vel() ) );
+        agent->addSayMessage( std::make_unique< TwoPlayerMessage >( send_players[0].number_,
+                                                                    p0->pos() + p0->vel(),
+                                                                    send_players[1].number_,
+                                                                    p1->pos() + p1->vel() ) );
 
         updatePlayerSendTime( wm, p0->side(), p0->unum() );
         updatePlayerSendTime( wm, p1->side(), p1->unum() );
@@ -1078,9 +1078,9 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
             Vector2D goalie_pos = p0->pos() + p0->vel();
             goalie_pos.x = bound( 53.0 - 16.0, goalie_pos.x, 52.9 );
             goalie_pos.y = bound( -19.9, goalie_pos.y, +19.9 );
-            agent->addSayMessage( new GoalieMessage( p0->unum(),
-                                                     goalie_pos,
-                                                     p0->body() ) );
+            agent->addSayMessage( std::make_unique< GoalieMessage >( p0->unum(),
+                                                                     goalie_pos,
+                                                                     p0->body() ) );
             updatePlayerSendTime( wm, p0->side(), p0->unum() );
 
             dlog.addText( Logger::COMMUNICATION,
@@ -1094,8 +1094,8 @@ SampleCommunication::sayBallAndPlayers( PlayerAgent * agent )
          && available_len >= OnePlayerMessage::slength() )
     {
         const AbstractPlayerObject * p0 = send_players[0].player_;
-        agent->addSayMessage( new OnePlayerMessage( send_players[0].number_,
-                                                    p0->pos() + p0->vel() ) );
+        agent->addSayMessage( std::make_unique< OnePlayerMessage >( send_players[0].number_,
+                                                                    p0->pos() + p0->vel() ) );
 
         updatePlayerSendTime( wm, p0->side(), p0->unum() );
 
@@ -1229,10 +1229,10 @@ SampleCommunication::sayBall( PlayerAgent * agent )
         if ( shouldSayOpponentGoalie( agent ) )
         {
             const AbstractPlayerObject * goalie = wm.getTheirGoalie();
-            agent->addSayMessage( new BallGoalieMessage( agent->effector().queuedNextBallPos(),
-                                                         ball_vel,
-                                                         goalie->pos() + goalie->vel(),
-                                                         goalie->body() ) );
+            agent->addSayMessage( std::make_unique< BallGoalieMessage >( agent->effector().queuedNextBallPos(),
+                                                                         ball_vel,
+                                                                         goalie->pos() + goalie->vel(),
+                                                                         goalie->body() ) );
             M_ball_send_time = wm.time();
             updatePlayerSendTime( wm, goalie->side(), goalie->unum() );
 
@@ -1285,11 +1285,11 @@ SampleCommunication::sayBall( PlayerAgent * agent )
             // s_last_opponent_send_time = wm.time();
             // s_last_sent_opponent_unum = opponent->unum();
 
-            agent->addSayMessage( new BallPlayerMessage( agent->effector().queuedNextBallPos(),
-                                                         ball_vel,
-                                                         opponent->unum() + 11,
-                                                         opponent->pos(),
-                                                         opponent->body() ) );
+            agent->addSayMessage( std::make_unique< BallPlayerMessage >( agent->effector().queuedNextBallPos(),
+                                                                         ball_vel,
+                                                                         opponent->unum() + 11,
+                                                                         opponent->pos(),
+                                                                         opponent->body() ) );
             M_opponent_send_time[opponent->unum()] = wm.time();
 
             dlog.addText( Logger::COMMUNICATION,
@@ -1301,8 +1301,8 @@ SampleCommunication::sayBall( PlayerAgent * agent )
 
     if ( send_ball )
     {
-        agent->addSayMessage( new BallMessage( agent->effector().queuedNextBallPos(),
-                                               ball_vel ) );
+        agent->addSayMessage( std::make_unique< BallMessage >( agent->effector().queuedNextBallPos(),
+                                                               ball_vel ) );
         M_ball_send_time = wm.time();
         dlog.addText( Logger::COMMUNICATION,
                       __FILE__": (sayBall) say ball only" );
@@ -1336,9 +1336,9 @@ SampleCommunication::sayGoalie( PlayerAgent * agent )
         Vector2D goalie_pos = goalie->pos() + goalie->vel();
         goalie_pos.x = bound( 53.0 - 16.0, goalie_pos.x, 52.9 );
         goalie_pos.y = bound( -19.9, goalie_pos.y, +19.9 );
-        agent->addSayMessage( new GoalieMessage( goalie->unum(),
-                                                 goalie_pos,
-                                                 goalie->body() ) );
+        agent->addSayMessage( std::make_unique< GoalieMessage >( goalie->unum(),
+                                                                 goalie_pos,
+                                                                 goalie->body() ) );
         M_ball_send_time = wm.time();
         updatePlayerSendTime( wm, goalie->side(), goalie->unum() );
 
@@ -1403,9 +1403,9 @@ SampleCommunication::sayIntercept( PlayerAgent * agent )
          && self_min <= opp_min
          && self_min <= 10 )
     {
-        agent->addSayMessage( new InterceptMessage( true,
-                                                    wm.self().unum(),
-                                                    self_min ) );
+        agent->addSayMessage( std::make_unique< InterceptMessage >( true,
+                                                                    wm.self().unum(),
+                                                                    self_min ) );
         dlog.addText( Logger::COMMUNICATION,
                       __FILE__": say self intercept info %d",
                       self_min );
@@ -1470,7 +1470,7 @@ SampleCommunication::sayOffsideLine( PlayerAgent * agent )
          && std::fabs( wm.self().pos().x - wm.offsideLineX() ) < 20.0
          )
     {
-        agent->addSayMessage( new OffsideLineMessage( wm.offsideLineX() ) );
+        agent->addSayMessage( std::make_unique< OffsideLineMessage >( wm.offsideLineX() ) );
         dlog.addText( Logger::COMMUNICATION,
                       __FILE__": say offside line %.1f",
                       wm.offsideLineX() );
@@ -1517,7 +1517,7 @@ SampleCommunication::sayDefenseLine( PlayerAgent * agent )
          && opp_trap_pos.x < -20.0
          && wm.time().cycle() % 3 == 0 )
     {
-        agent->addSayMessage( new DefenseLineMessage( wm.ourDefenseLineX() ) );
+        agent->addSayMessage( std::make_unique< DefenseLineMessage >( wm.ourDefenseLineX() ) );
         dlog.addText( Logger::COMMUNICATION,
                       __FILE__": say defense line %.1f",
                       wm.ourDefenseLineX() );
@@ -1749,12 +1749,12 @@ SampleCommunication::sayPlayers( PlayerAgent * agent )
                            ? (*third)->unum()
                            : (*third)->unum() + 11 );
 
-        agent->addSayMessage( new ThreePlayerMessage( first_unum,
-                                                      (*first)->pos() + (*first)->vel(),
-                                                      second_unum,
-                                                      (*second)->pos() + (*second)->vel(),
-                                                      third_unum,
-                                                      (*third)->pos() + (*third)->vel() ) );
+        agent->addSayMessage( std::make_unique< ThreePlayerMessage >( first_unum,
+                                                                      (*first)->pos() + (*first)->vel(),
+                                                                      second_unum,
+                                                                      (*second)->pos() + (*second)->vel(),
+                                                                      third_unum,
+                                                                      (*third)->pos() + (*third)->vel() ) );
         updatePlayerSendTime( wm, (*first)->side(), (*first)->unum() );
         updatePlayerSendTime( wm, (*second)->side(), (*second)->unum() );
         updatePlayerSendTime( wm, (*third)->side(), (*third)->unum() );
@@ -1772,10 +1772,10 @@ SampleCommunication::sayPlayers( PlayerAgent * agent )
         int second_unum = ( (*second)->side() == wm.ourSide()
                             ? (*second)->unum()
                             : (*second)->unum() + 11 );
-        agent->addSayMessage( new TwoPlayerMessage( first_unum,
-                                                    (*first)->pos() + (*first)->vel(),
-                                                    second_unum,
-                                                    (*second)->pos() + (*second)->vel() ) );
+        agent->addSayMessage( std::make_unique< TwoPlayerMessage >( first_unum,
+                                                                    (*first)->pos() + (*first)->vel(),
+                                                                    second_unum,
+                                                                    (*second)->pos() + (*second)->vel() ) );
         updatePlayerSendTime( wm, (*first)->side(), (*first)->unum() );
         updatePlayerSendTime( wm, (*second)->side(), (*second)->unum() );
 
@@ -1786,8 +1786,8 @@ SampleCommunication::sayPlayers( PlayerAgent * agent )
     }
     else if ( len + OnePlayerMessage::slength() <= ServerParam::i().playerSayMsgSize() )
     {
-        agent->addSayMessage( new OnePlayerMessage( first_unum,
-                                                    (*first)->pos() + (*first)->vel() ) );
+        agent->addSayMessage( std::make_unique< OnePlayerMessage >( first_unum,
+                                                                    (*first)->pos() + (*first)->vel() ) );
         updatePlayerSendTime( wm, (*first)->side(), (*first)->unum() );
 
         dlog.addText( Logger::COMMUNICATION,
@@ -1844,9 +1844,9 @@ SampleCommunication::sayOpponents( PlayerAgent * agent )
          && 10.0 < fastest_opponent->distFromSelf()
          && fastest_opponent->distFromSelf() < 30.0 )
     {
-        agent->addSayMessage( new OpponentMessage( fastest_opponent->unum(),
-                                                   fastest_opponent->pos(),
-                                                   fastest_opponent->body() ) );
+        agent->addSayMessage( std::make_unique< OpponentMessage >( fastest_opponent->unum(),
+                                                                   fastest_opponent->pos(),
+                                                                   fastest_opponent->body() ) );
         M_opponent_send_time[fastest_opponent->unum()] = wm.time();
 
         dlog.addText( Logger::COMMUNICATION,
@@ -1899,10 +1899,10 @@ SampleCommunication::sayTwoOpponents( PlayerAgent * agent )
     std::vector< const PlayerObject * >::const_iterator first = candidates.begin();
     std::vector< const PlayerObject * >::const_iterator second = first; ++second;
 
-    agent->addSayMessage( new TwoPlayerMessage( (*first)->unum() + 11,
-                                                (*first)->pos() + (*first)->vel(),
-                                                (*second)->unum() + 11,
-                                                (*second)->pos() + (*second)->vel() ) );
+    agent->addSayMessage( std::make_unique< TwoPlayerMessage >( (*first)->unum() + 11,
+                                                                (*first)->pos() + (*first)->vel(),
+                                                                (*second)->unum() + 11,
+                                                                (*second)->pos() + (*second)->vel() ) );
     M_opponent_send_time[(*first)->unum()] = wm.time();
     M_opponent_send_time[(*second)->unum()] = wm.time();
 
@@ -1957,12 +1957,12 @@ SampleCommunication::sayThreeOpponents( PlayerAgent * agent )
     std::vector< const PlayerObject * >::const_iterator second = first; ++second;
     std::vector< const PlayerObject * >::const_iterator third = second; ++third;
 
-    agent->addSayMessage( new ThreePlayerMessage( (*first)->unum() + 11,
-                                                  (*first)->pos() + (*first)->vel(),
-                                                  (*second)->unum() + 11,
-                                                  (*second)->pos() + (*second)->vel(),
-                                                  (*third)->unum() + 11,
-                                                  (*third)->pos() + (*third)->vel() ) );
+    agent->addSayMessage( std::make_unique< ThreePlayerMessage >( (*first)->unum() + 11,
+                                                                  (*first)->pos() + (*first)->vel(),
+                                                                  (*second)->unum() + 11,
+                                                                  (*second)->pos() + (*second)->vel(),
+                                                                  (*third)->unum() + 11,
+                                                                  (*third)->pos() + (*third)->vel() ) );
     M_opponent_send_time[(*first)->unum()] = wm.time();
     M_opponent_send_time[(*second)->unum()] = wm.time();
     M_opponent_send_time[(*third)->unum()] = wm.time();
@@ -2072,9 +2072,9 @@ SampleCommunication::saySelf( PlayerAgent * agent )
 
     if ( send_self )
     {
-        agent->addSayMessage( new SelfMessage( agent->effector().queuedNextMyPos(),
-                                               agent->effector().queuedNextMyBody(),
-                                               wm.self().stamina() ) );
+        agent->addSayMessage( std::make_unique< SelfMessage >( agent->effector().queuedNextMyPos(),
+                                                               agent->effector().queuedNextMyBody(),
+                                                               wm.self().stamina() ) );
         M_teammate_send_time[wm.self().unum()] = wm.time();
 
         dlog.addText( Logger::COMMUNICATION,
@@ -2104,7 +2104,7 @@ SampleCommunication::sayStamina( PlayerAgent * agent )
         return false;
     }
 
-    agent->addSayMessage( new StaminaMessage( agent->world().self().stamina() ) );
+    agent->addSayMessage( std::make_unique< StaminaMessage >( agent->world().self().stamina() ) );
 
     dlog.addText( Logger::COMMUNICATION,
                   __FILE__": say self stamina" );
@@ -2125,7 +2125,7 @@ SampleCommunication::sayRecovery( PlayerAgent * agent )
         return false;
     }
 
-    agent->addSayMessage( new RecoveryMessage( agent->world().self().recovery() ) );
+    agent->addSayMessage( std::make_unique< RecoveryMessage >( agent->world().self().recovery() ) );
 
     dlog.addText( Logger::COMMUNICATION,
                   __FILE__": say self recovery" );
