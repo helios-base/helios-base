@@ -28,6 +28,7 @@ teamname="HELIOS_base"
 host="localhost"
 port=6000
 coach_port=""
+transport_opt=""
 debug_server_host=""
 debug_server_port=""
 
@@ -61,6 +62,7 @@ usage()
    echo "  -h, --host HOST              specifies server host (default: localhost)"
    echo "  -p, --port PORT              specifies server port (default: 6000)"
    echo "  -P  --coach-port PORT        specifies server port for online coach (default: 6002)"
+   echo "  --transport TRANSPORT        specifies the transport to connect to the server: udp or tcp (default: udp)"
    echo "  -t, --teamname TEAMNAME      specifies team name"
    echo "  -n, --number NUMBER          specifies the number of players"
    echo "  -u, --unum UNUM              specifies the uniform number of players"
@@ -116,6 +118,15 @@ do
         exit 1
       fi
       coach_port="${2}"
+      shift 1
+      ;;
+
+    --transport)
+      if [ $# -lt 2 ]; then
+        usage
+        exit 1
+      fi
+      transport_opt="--transport ${2}"
       shift 1
       ;;
 
@@ -308,6 +319,7 @@ fi
 
 opt="--player-config ${player_conf} --config_dir ${config_dir}"
 opt="${opt} -h ${host} -p ${port} -t ${teamname}"
+opt="${opt} ${transport_opt}"
 opt="${opt} ${fullstateopt}"
 opt="${opt} --debug_server_host ${debug_server_host}"
 opt="${opt} --debug_server_port ${debug_server_port}"
@@ -356,6 +368,7 @@ done
 if [ "${usecoach}" = "true" ]; then
   coachopt="--coach-config ${coach_conf}"
   coachopt="${coachopt} -h ${host} -p ${coach_port} -t ${teamname}"
+  coachopt="${coachopt} ${transport_opt}"
   coachopt="${coachopt} ${team_graphic}"
   coachopt="${coachopt} --debug_server_host ${debug_server_host}"
   coachopt="${coachopt} --debug_server_port ${debug_server_port}"

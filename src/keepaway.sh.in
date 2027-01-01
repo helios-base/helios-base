@@ -32,6 +32,8 @@ taker_teamname="Taker"
 host="localhost"
 port=6000
 coach_port=""
+trainer_port_opt=""
+transport_opt=""
 debug_server_host=""
 debug_server_port=""
 
@@ -67,7 +69,8 @@ usage()
    echo "  -h, --host HOST              specifies server host (default: localhost)"
    echo "  -p, --port PORT              specifies server port (default: 6000)"
    echo "  -P  --coach-port PORT        specifies server port for online coach (default: 6002)"
-   echo "  -f, --formation DIR          specifies the formation directory"
+   echo "  --trainer-port PORT          specifies server port for the trainer (default: 6001)"
+   echo "  --transport TRANSPORT        specifies the transport to connect to the server: udp or tcp (default: udp)"
    echo "  --offline-logging            writes offline client log (default: off)"
    echo "  --offline-client-mode        starts as an offline client (default: off)"
    echo "  --debug                      writes debug log (default: off)"
@@ -118,12 +121,21 @@ do
       shift 1
       ;;
 
-    -f|--formation)
+    --trainer-port)
       if [ $# -lt 2 ]; then
         usage
         exit 1
       fi
-      config_dir="${2}"
+      trainer_port_opt="-p ${2}"
+      shift 1
+      ;;
+
+    --transport)
+      if [ $# -lt 2 ]; then
+        usage
+        exit 1
+      fi
+      transport_opt="--transport ${2}"
       shift 1
       ;;
 
@@ -141,7 +153,7 @@ do
       ;;
 
     --debug_*)
-      debug_opt="${debug_opt} ${1}"
+      debugopt="${debugopt} ${1}"
       ;;
 
     --debug-server-connect)
@@ -249,6 +261,7 @@ fi
 
 opt="--player-config ${player_conf}"
 opt="${opt} -h ${host} -p ${port}"
+opt="${opt} ${transport_opt}"
 opt="${opt} ${fullstateopt}"
 opt="${opt} --debug_server_host ${debug_server_host}"
 opt="${opt} --debug_server_port ${debug_server_port}"
@@ -282,5 +295,5 @@ while [ $i -le 2 ] ; do
 done
 
 if  [ -z "${offline_mode}" ]; then
-  $trainer -h ${host} -t ${keeper_teamname} --use_ear on
+  $trainer -h ${host} ${trainer_port_opt} ${transport_opt} -t ${keeper_teamname} --use_ear on
 fi

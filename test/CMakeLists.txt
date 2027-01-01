@@ -41,6 +41,12 @@ add_test(NAME run_directory
     ${HELIOS_BASE_RUN_DIR} ${PROJECT_SOURCE_DIR}/src ${HELIOS_BASE_RUN_LINKS}
   )
 
+# the options that start.sh, keepaway.sh, and train.sh pass to the agents
+# (https://github.com/helios-base/helios-base/issues/58)
+add_test(NAME script_options
+  COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_script_options.sh ${HELIOS_BASE_RUN_DIR}
+  )
+
 # the package directory made by make-package.sh (D8, S18, S21)
 add_test(NAME package
   COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/check_package.sh
